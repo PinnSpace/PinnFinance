@@ -1,0 +1,295 @@
+{
+ "cases": {
+  "digital_K60": {
+   "exact_price": 2.1958206065316556e-05,
+   "mc_var_per_path_exact": 2.178942997794639e-05,
+   "theta_opt_const": -8.40311121926701,
+   "const_drift_var_per_path_exact": 2.201911942920138e-09,
+   "proxy_exact_price": 2.046125486826289e-05,
+   "wkb_pinn": {
+    "train_cpu_s": 19.066181083,
+    "loss_history": [
+     [
+      0,
+      41.637638843187894
+     ],
+     [
+      250,
+      0.4112116956951598
+     ],
+     [
+      500,
+      0.8945279506076885
+     ],
+     [
+      750,
+      0.8642650753978351
+     ],
+     [
+      999,
+      0.20086293497474672
+     ]
+    ],
+    "price": 3.343287318185256e-05,
+    "rel_err_vs_exact": 0.5225685141310557,
+    "rel_err_vs_proxy": 0.6339600575382955,
+    "log_err_vs_exact": 0.42039872066069783
+   },
+   "estimators": {
+    "vanilla_mc": {
+     "mean": 9.925280548191382e-06,
+     "se": 9.925280548191384e-06,
+     "rel_se": 0.45200780604152224,
+     "var_per_path": 9.851119396030624e-06,
+     "rel_var": 20431.10567224704,
+     "z_score_vs_exact": -1.2123511732187613,
+     "rel_err": -0.5479921939584778,
+     "hits": 1,
+     "n_paths": 100000,
+     "ess_kish_payoff_weighted": 1.0,
+     "ess_fraction": 1e-05,
+     "vrf_vs_mc": 2.2118735041142785,
+     "cpu_s": 0.19189787700000238,
+     "cpu_per_path_us": 1.918978770000024,
+     "max_weight_share": 1.0,
+     "work_normalized_vrf_vs_mc": 2.2118735041142785
+    },
+    "const_drift_is": {
+     "mean": 2.1678211369903546e-05,
+     "se": 1.4740381801701717e-07,
+     "rel_se": 0.006712926255384978,
+     "var_per_path": 2.1727885565993915e-09,
+     "rel_var": 4.506337891023698,
+     "z_score_vs_exact": -1.8995077548173567,
+     "rel_err": -0.012751255479620749,
+     "hits": 54683,
+     "n_paths": 100000,
+     "ess_kish_payoff_weighted": 17782.6757381016,
+     "ess_fraction": 0.177826757381016,
+     "vrf_vs_mc": 10028.325081041847,
+     "cpu_s": 0.2053412930000036,
+     "cpu_per_path_us": 2.053412930000036,
+     "max_weight_share": 0.00011006840264712578,
+     "work_normalized_vrf_vs_mc": 9371.784236879104
+    },
+    "wkb_pinn_doob_is": {
+     "mean": 2.1983166621824112e-05,
+     "se": 6.194492791596421e-08,
+     "rel_se": 0.0028210377355829407,
+     "var_per_path": 3.8371740945140015e-10,
+     "rel_var": 0.7958253905582925,
+     "z_score_vs_exact": 0.40294754304045616,
+     "rel_err": 0.0011367302243776578,
+     "hits": 78462,
+     "n_paths": 100000,
+     "ess_kish_payoff_weighted": 55741.01044520277,
+     "ess_fraction": 0.5574101044520278,
+     "vrf_vs_mc": 56785.09611825714,
+     "cpu_s": 5.0118218630000015,
+     "cpu_per_path_us": 50.118218630000015,
+     "max_weight_share": 8.699288867938947e-05,
+     "work_normalized_vrf_vs_mc": 2174.2471476853084
+    },
+    "oracle_doob_is": {
+     "mean": 2.199539680600799e-05,
+     "se": 6.086482198917498e-08,
+     "rel_se": 0.0027718485657766113,
+     "var_per_path": 3.7045265557739583e-10,
+     "rel_var": 0.7683144471597857,
+     "z_score_vs_exact": 0.6110383547666929,
+     "rel_err": 0.0016937057872945527,
+     "hits": 86009,
+     "n_paths": 100000,
+     "ess_kish_payoff_weighted": 56634.416334448586,
+     "ess_fraction": 0.5663441633444859,
+     "vrf_vs_mc": 58818.39325455744,
+     "cpu_s": 0.3980572930000008,
+     "cpu_per_path_us": 3.980572930000008,
+     "max_weight_share": 0.0001285772960545666,
+     "work_normalized_vrf_vs_mc": 28355.52819302525
+    }
+   },
+   "mc_theoretical_ess": 2.212779980443224,
+   "const_drift_exact_vrf": 9895.686359305368
+  },
+  "digital_K55": {
+   "exact_price": 8.690792736021333e-07,
+   "mc_var_per_path_exact": 8.627822136416487e-07,
+   "theta_opt_const": -9.763088503024242,
+   "const_drift_var_per_path_exact": 4.0695535394848205e-12,
+   "proxy_exact_price": 8.201223153216464e-07,
+   "wkb_pinn": {
+    "train_cpu_s": 22.375649897999992,
+    "loss_history": [
+     [
+      0,
+      11.353427877997968
+     ],
+     [
+      250,
+      0.6822638863545789
+     ],
+     [
+      500,
+      0.8671934512456032
+     ],
+     [
+      750,
+      0.35554291174461955
+     ],
+     [
+      999,
+      0.2659971043491459
+     ]
+    ],
+    "price": 1.2924072302224976e-06,
+    "rel_err_vs_exact": 0.48709935845756336,
+    "rel_err_vs_proxy": 0.5758713134340507,
+    "log_err_vs_exact": 0.3968274833073675
+   },
+   "vanilla_pinn": {
+    "train_cpu_s": 21.902143914000007,
+    "loss_history": [
+     [
+      0,
+      51.160038354770585
+     ],
+     [
+      250,
+      39.372623955291644
+     ],
+     [
+      500,
+      20.415659747300566
+     ],
+     [
+      750,
+      14.082252026475636
+     ],
+     [
+      999,
+      10.326523376989151
+     ]
+    ],
+    "price": 0.061169106513261795,
+    "rel_err_vs_exact": 70382.80544933483,
+    "abs_rel_err": 70382.80544933483
+   },
+   "estimators": {
+    "vanilla_mc": {
+     "mean": 0.0,
+     "se": 0.0,
+     "rel_se": 0.0,
+     "var_per_path": 0.0,
+     "rel_var": 0.0,
+     "z_score_vs_exact": NaN,
+     "rel_err": -1.0,
+     "hits": 0,
+     "n_paths": 100000,
+     "ess_kish_payoff_weighted": 0.0,
+     "ess_fraction": 0.0,
+     "vrf_vs_mc": Infinity,
+     "cpu_s": 0.23746594600000037,
+     "cpu_per_path_us": 2.3746594600000037,
+     "max_weight_share": NaN,
+     "work_normalized_vrf_vs_mc": Infinity
+    },
+    "const_drift_is": {
+     "mean": 8.756119521864663e-07,
+     "se": 6.412337082886734e-09,
+     "rel_se": 0.007378310906333175,
+     "var_per_path": 4.111806686456435e-12,
+     "rel_var": 5.443947183051508,
+     "z_score_vs_exact": 1.018767182680935,
+     "rel_err": 0.0075167810149889824,
+     "hits": 53999,
+     "n_paths": 100000,
+     "ess_kish_payoff_weighted": 15715.943117720873,
+     "ess_fraction": 0.15715943117720874,
+     "vrf_vs_mc": 209830.44180639644,
+     "cpu_s": 0.24248454300000333,
+     "cpu_per_path_us": 2.4248454300000333,
+     "max_weight_share": 0.00012438327896055942,
+     "work_normalized_vrf_vs_mc": 205487.67252003058
+    },
+    "wkb_pinn_doob_is": {
+     "mean": 8.670395441817665e-07,
+     "se": 2.609520269111984e-09,
+     "rel_se": 0.003002626283211339,
+     "var_per_path": 6.809596034906282e-13,
+     "rel_var": 0.901576459663154,
+     "z_score_vs_exact": -0.7816491960267311,
+     "rel_err": -0.00234700042024083,
+     "hits": 75722,
+     "n_paths": 100000,
+     "ess_kish_payoff_weighted": 52471.008062990346,
+     "ess_fraction": 0.5247100806299034,
+     "vrf_vs_mc": 1267009.392655585,
+     "cpu_s": 7.8280160160000065,
+     "cpu_per_path_us": 78.28016016000007,
+     "max_weight_share": 9.605615420238921e-05,
+     "work_normalized_vrf_vs_mc": 38435.22846694239
+    },
+    "oracle_doob_is": {
+     "mean": 8.682514024616085e-07,
+     "se": 2.6139569196737094e-09,
+     "rel_se": 0.003007731284212383,
+     "var_per_path": 6.832770777910068e-13,
+     "rel_var": 0.904644747802987,
+     "z_score_vs_exact": -0.3167118533185945,
+     "rel_err": -0.0009525841493072118,
+     "hits": 84275,
+     "n_paths": 100000,
+     "ess_kish_payoff_weighted": 52455.944012234926,
+     "ess_fraction": 0.5245594401223492,
+     "vrf_vs_mc": 1262712.0705277736,
+     "cpu_s": 0.4606902480000059,
+     "cpu_per_path_us": 4.606902480000059,
+     "max_weight_share": 0.00012745135404003058,
+     "work_normalized_vrf_vs_mc": 650873.5916491401
+    },
+    "vanilla_pinn_drift_is": {
+     "mean": 0.0,
+     "se": 0.0,
+     "rel_se": 0.0,
+     "var_per_path": 0.0,
+     "rel_var": 0.0,
+     "z_score_vs_exact": NaN,
+     "rel_err": -1.0,
+     "hits": 0,
+     "n_paths": 100000,
+     "ess_kish_payoff_weighted": 0.0,
+     "ess_fraction": 0.0,
+     "vrf_vs_mc": Infinity,
+     "cpu_s": 10.398676664000007,
+     "cpu_per_path_us": 103.98676664000007,
+     "max_weight_share": NaN,
+     "work_normalized_vrf_vs_mc": Infinity
+    }
+   },
+   "mc_theoretical_ess": 0.08754215266121676,
+   "const_drift_exact_vrf": 212009.05830836456
+  }
+ },
+ "cpu_s_per_invocation": {
+  "digital_K60,digital_K55": 125.936405697
+ },
+ "config": {
+  "S0": 100.0,
+  "T": 0.25,
+  "sigma": 0.25,
+  "r": 0.03,
+  "n_steps": 50,
+  "n_paths_per_method": 100000,
+  "chunk": 10000,
+  "delta_blur": 0.02,
+  "tau0": 0.0064,
+  "train_steps": 1000,
+  "batch": 1024,
+  "net": "MLP 3->32x3(tanh)->2, float32",
+  "lam_clip_per_step": 5.0,
+  "onpolicy_refresh": "at 50% and 75% of steps, 400 paths, noise x1.2",
+  "phase1_pool": "30% uniform box + 70% instanton tube (const-drift theta* paths, noise x1.5)"
+ },
+ "rss_mb_end_last_invocation": 460.83984375
+}

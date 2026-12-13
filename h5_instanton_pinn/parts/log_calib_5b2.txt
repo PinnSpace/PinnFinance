@@ -1,0 +1,4 @@
+d=5 basket K=0.5 sv: J=-9.04 price 8.293e-06 (relse 0.019) event P 8.356e-06 relvar 7.06
+d=5 basket K=0.5 cv: J=-39.38 price 5.230e-19 (relse 0.029) event P 5.269e-19 relvar 16.61
+d=5 basket K=0.55 sv: J=-7.76 price 3.224e-05 (relse 0.018) event P 3.248e-05 relvar 6.37
+d=5 basket K=0.55 cv: J=-29.41 price 1.279e-14 (relse 0.026) event P 1.289e-14 relvar 13.01

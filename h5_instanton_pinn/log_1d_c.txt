@@ -1,0 +1,36 @@
+
+=== digital_K50: exact price 1.478278e-08  MC var/path 1.467e-08  theta*=-11.262
+  WKB train 28.3s  final loss 5.232e-01  price exp(v)=1.7891e-08 proxy-exact 1.4257e-08
+  vanilla train 21.2s  loss 2.822e+01  price u=4.9780e-02
+  vanilla_mc               mean 0.00000e+00  se 0.00e+00  z +nan  hits      0  ESS       0.0  VRF inf  cpu 0.22s
+  const_drift_is           mean 1.46076e-08  se 1.17e-10  z -1.50  hits  53549  ESS   13547.9  VRF 1.078e+07  cpu 0.19s
+  wkb_pinn_doob_is         mean 1.48987e-08  se 4.93e-11  z +2.35  hits  72708  ESS   47740.6  VRF 6.039e+07  cpu 8.94s
+  oracle_doob_is           mean 1.48048e-08  se 4.78e-11  z +0.46  hits  82553  ESS   48935.3  VRF 6.416e+07  cpu 0.39s
+  vanilla_pinn_drift_is    mean 0.00000e+00  se 0.00e+00  z +nan  hits      0  ESS       0.0  VRF inf  cpu 8.98s
+  stress test: 5x1e5 paths pooled 1.47968e-08 +- 2.2e-11 z=+0.64
+  RSS 508 MB, elapsed CPU 135.4s
+
+Invocation CPU 135.4s  RSS 508MB
+	Command being timed: "timeout 300 /home/stoch/Desktop/PINNS/.venv/bin/python verify_1d_wkb.py"
+	User time (seconds): 132.27
+	System time (seconds): 6.57
+	Percent of CPU this job got: 114%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:01.39
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 520264
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 193549
+	Voluntary context switches: 250392
+	Involuntary context switches: 614953
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 192
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

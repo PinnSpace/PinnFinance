@@ -1,0 +1,9 @@
+
+=== put_K50: exact price 1.540822e-08  MC var/path 3.049e-08  theta*=-11.594
+  WKB train 22.8s  final loss 1.334e-02  price exp(v)=1.5612e-08 proxy-exact 2.0618e-08
+  vanilla train 23.4s  loss 4.714e+00  price u=2.5428e-02
+  vanilla_mc               mean 0.00000e+00  se 0.00e+00  z +nan  hits      0  ESS       0.0  VRF inf  cpu 0.20s
+  const_drift_is           mean 1.52822e-08  se 8.20e-11  z -1.54  hits  60070  ESS   25778.2  VRF 4.534e+07  cpu 0.20s
+  wkb_pinn_doob_is         mean 1.54050e-08  se 3.12e-11  z -0.10  hits  87757  ESS   70878.6  VRF 3.127e+08  cpu 6.98s
+  oracle_doob_is           mean 1.54274e-08  se 2.81e-11  z +0.68  hits  94172  ESS   75140.7  VRF 3.872e+08  cpu 0.50s
+  vanilla_pinn_drift_is    mean 0.00000e+00  se 0.00e+00  z +nan  hits      0  ESS       0.0  VRF inf  cpu 7.99s

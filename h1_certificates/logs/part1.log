@@ -1,0 +1,41 @@
+=== --part fd --cases 2,3 22:00:40
+[fd] fwd_bilat_concave: u*=-1.455965 lin=0.0000 slopes={'gap_F': 1.966, 'gap_L': 1.094, 'gap_U': 0.897, 'gap_Lband': 1.728, 'gap_Uband': 1.669, 'gap_Lband2': 2.012, 'gap_Uband2': 1.96} t=22.6s rss=262MB
+[fd] collar_bilat_concave: u*=-0.701713 lin=0.6695 slopes={'gap_F': 1.801, 'gap_L': 1.097, 'gap_U': 0.869, 'gap_Lband': 1.72, 'gap_Uband': 1.615, 'gap_Lband2': 1.878, 'gap_Uband2': 1.808} t=43.8s rss=263MB
+elapsed=45.29 s maxrss=277856 KB
+=== --part fd --cases 4,5 22:01:25
+[fd] collar_bilat_convex: u*=1.860612 lin=0.6695 slopes={'gap_F': 1.807, 'gap_L': 0.88, 'gap_U': 1.094, 'gap_Lband': 1.744, 'gap_Uband': 1.597, 'gap_Lband2': 1.815, 'gap_Uband2': 1.869} t=19.1s rss=262MB
+[fd] fwd_uni_stress: u*=-12.104333 lin=0.0000 slopes={'gap_F': 2.082, 'gap_L': 1.12, 'gap_U': 0.945, 'gap_Lband': 1.407, 'gap_Uband': 1.044, 'gap_Lband2': 2.129, 'gap_Uband2': 2.084} t=73.1s rss=317MB
+elapsed=74.45 s maxrss=333740 KB
+=== --part conv 22:02:40
+[conv] collar_uni: u0 finest=-0.88738524 diffs=['1.86e-04', '3.11e-05', '2.89e-05', '7.81e-06'] orders=[2.582049467342048, 0.10961110389220498, 1.8855117240972274]
+[conv] collar_bilat_concave: u0 finest=-0.70170511 diffs=['1.40e-04', '3.84e-05', '2.72e-05', '7.71e-06'] orders=[1.8710693960070117, 0.4957891067968491, 1.8204807865072359]
+[conv] fwd_uni_stress: u0 finest=-12.10433960 diffs=['2.89e-04', '1.15e-04', '2.64e-05', '6.32e-06'] orders=[1.3286167682763312, 2.1243323122856848, 2.0605783336664407]
+[conv] done 8.9s rss=206MB
+elapsed=10.26 s maxrss=211280 KB
+=== --part mc --cases 0,1,2 22:02:50
+[mc] fwd_uni eps=0.2: u*=-1.70168 L=-4.11301+-3.2e-02 Lb=-2.62953 Lb2=-2.62945 F=-1.15195+-2.8e-02 Fdir=-1.06211+-1.3e-01 U=-0.27172 contained=True viol=0 VR=21.2 t=2.2s
+[mc] fwd_uni eps=0.05: u*=-1.70168 L=-2.17271+-7.9e-03 Lb=-1.77870 Lb2=-1.77008 F=-1.66287+-7.3e-03 Fdir=-1.77152+-1.3e-01 U=-1.20357 contained=True viol=0 VR=321.4 t=4.4s
+[mc] fwd_uni eps=0.01: u*=-1.70168 L=-1.78549+-1.6e-03 Lb=-1.70473 Lb2=-1.70232 F=-1.69843+-1.5e-03 Fdir=-1.43464+-1.3e-01 U=-1.59160 contained=True viol=0 VR=7947.8 t=6.6s
+[mc] collar_uni eps=0.2: u*=-0.88739 L=-3.43029+-3.3e-02 Lb=-1.79916 Lb2=-1.79916 F=-0.33257+-2.8e-02 Fdir=-0.29670+-1.2e-01 U=0.39001 contained=True viol=0 VR=18.3 t=8.8s
+[mc] collar_uni eps=0.05: u*=-0.88739 L=-1.41004+-8.0e-03 Lb=-0.97992 Lb2=-0.97462 F=-0.83575+-7.2e-03 Fdir=-0.90950+-1.2e-01 U=-0.44304 contained=True viol=0 VR=282.7 t=11.1s
+[mc] collar_uni eps=0.01: u*=-0.88739 L=-0.98059+-1.6e-03 Lb=-0.89350 Lb2=-0.89169 F=-0.88542+-1.5e-03 Fdir=-1.10154+-1.2e-01 U=-0.78672 contained=True viol=0 VR=6948.4 t=13.3s
+[mc] fwd_bilat_concave eps=0.2: u*=-1.45596 L=-3.46572+-3.1e-02 Lb=-2.19360 Lb2=-2.19358 F=-0.91753+-2.7e-02 Fdir=-0.83632+-1.2e-01 U=-0.22081 contained=True viol=0 VR=20.4 t=15.5s
+[mc] fwd_bilat_concave eps=0.05: u*=-1.45596 L=-1.83765+-7.6e-03 Lb=-1.50627 Lb2=-1.49965 F=-1.40532+-7.1e-03 Fdir=-1.24080+-1.3e-01 U=-1.02376 contained=True viol=0 VR=311.5 t=17.7s
+[mc] fwd_bilat_concave eps=0.01: u*=-1.45596 L=-1.53005+-1.5e-03 Lb=-1.46246 Lb2=-1.46067 F=-1.45725+-1.4e-03 Fdir=-1.70938+-1.3e-01 U=-1.36632 contained=True viol=0 VR=7677.1 t=19.9s
+[mc] total 19.9s rss=234MB
+elapsed=21.27 s maxrss=241028 KB
+=== --part mc --cases 3,4,5 22:03:11
+[mc] collar_bilat_concave eps=0.2: u*=-0.70171 L=-2.94618+-3.2e-02 Lb=-1.54392 Lb2=-1.54392 F=-0.26431+-2.7e-02 Fdir=-0.09535+-1.1e-01 U=0.30624 contained=True viol=0 VR=17.7 t=2.2s
+[mc] collar_bilat_concave eps=0.05: u*=-0.70171 L=-1.14733+-7.7e-03 Lb=-0.78336 Lb2=-0.77926 F=-0.65680+-7.0e-03 Fdir=-0.59584+-1.2e-01 U=-0.33015 contained=True viol=0 VR=273.1 t=4.5s
+[mc] collar_bilat_concave eps=0.01: u*=-0.70171 L=-0.78157+-1.5e-03 Lb=-0.70743 Lb2=-0.70609 F=-0.70059+-1.4e-03 Fdir=-0.62719+-1.2e-01 U=-0.61810 contained=True viol=0 VR=6736.2 t=7.5s
+[mc] collar_bilat_convex eps=0.2: u*=1.86061 L=0.77046+-3.1e-02 Lb=1.33216 Lb2=1.33667 F=1.40910+-3.1e-02 Fdir=1.52208+-1.3e-01 U=4.05446 contained=True viol=0 VR=16.7 t=10.6s
+[mc] collar_bilat_convex eps=0.05: u*=1.86061 L=1.46602+-7.9e-03 Lb=1.79336 Lb2=1.79517 F=1.80192+-7.5e-03 Fdir=1.75486+-1.2e-01 U=2.28930 contained=True viol=0 VR=268.4 t=13.3s
+[mc] collar_bilat_convex eps=0.01: u*=1.86061 L=1.77207+-1.6e-03 Lb=1.85573 Lb2=1.85611 F=1.85641+-1.5e-03 Fdir=1.83934+-1.2e-01 U=1.93700 contained=True viol=0 VR=6918.7 t=16.2s
+[mc] fwd_uni_stress eps=0.2: u*=-12.10433 L=-21.63584+-5.1e-02 Lb=-16.44997 Lb2=-16.38722 F=-8.93583+-2.4e-02 Fdir=-8.94653+-1.1e-01 U=-4.30643 contained=True viol=0 VR=19.4 t=19.6s
+[mc] fwd_uni_stress eps=0.05: u*=-12.10433 L=-13.74587+-1.1e-02 Lb=-12.47899 Lb2=-12.28969 F=-11.93279+-8.4e-03 Fdir=-11.76750+-1.3e-01 U=-9.73728 contained=True viol=0 VR=242.2 t=21.9s
+[mc] fwd_uni_stress eps=0.01: u*=-12.10433 L=-12.40421+-2.2e-03 Lb=-12.15279 Lb2=-12.10985 F=-12.09721+-1.8e-03 Fdir=-12.07595+-1.3e-01 U=-11.61511 contained=True viol=0 VR=5851.5 t=24.1s
+[mc] total 24.1s rss=233MB
+elapsed=25.43 s maxrss=240756 KB
+=== --part plot 22:03:37
+saved fig1
+elapsed=2.98 s maxrss=265544 KB

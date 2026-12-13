@@ -1,0 +1,43 @@
+
+=== digital_K60: exact price 2.195821e-05  MC var/path 2.179e-05  theta*=-8.403
+  WKB train 19.1s  final loss 2.009e-01  price exp(v)=3.3433e-05 proxy-exact 2.0461e-05
+  vanilla_mc               mean 9.92528e-06  se 9.93e-06  z -1.21  hits      1  ESS       1.0  VRF 2.212e+00  cpu 0.19s
+  const_drift_is           mean 2.16782e-05  se 1.47e-07  z -1.90  hits  54683  ESS   17782.7  VRF 1.003e+04  cpu 0.21s
+  wkb_pinn_doob_is         mean 2.19832e-05  se 6.19e-08  z +0.40  hits  78462  ESS   55741.0  VRF 5.679e+04  cpu 5.01s
+  oracle_doob_is           mean 2.19954e-05  se 6.09e-08  z +0.61  hits  86009  ESS   56634.4  VRF 5.882e+04  cpu 0.40s
+  RSS 462 MB, elapsed CPU 41.7s
+
+=== digital_K55: exact price 8.690793e-07  MC var/path 8.628e-07  theta*=-9.763
+  WKB train 22.4s  final loss 2.660e-01  price exp(v)=1.2924e-06 proxy-exact 8.2012e-07
+  vanilla train 21.9s  loss 1.033e+01  price u=6.1169e-02
+  vanilla_mc               mean 0.00000e+00  se 0.00e+00  z +nan  hits      0  ESS       0.0  VRF inf  cpu 0.24s
+  const_drift_is           mean 8.75612e-07  se 6.41e-09  z +1.02  hits  53999  ESS   15715.9  VRF 2.098e+05  cpu 0.24s
+  wkb_pinn_doob_is         mean 8.67040e-07  se 2.61e-09  z -0.78  hits  75722  ESS   52471.0  VRF 1.267e+06  cpu 7.83s
+  oracle_doob_is           mean 8.68251e-07  se 2.61e-09  z -0.32  hits  84275  ESS   52455.9  VRF 1.263e+06  cpu 0.46s
+  vanilla_pinn_drift_is    mean 0.00000e+00  se 0.00e+00  z +nan  hits      0  ESS       0.0  VRF inf  cpu 10.40s
+  RSS 461 MB, elapsed CPU 125.9s
+
+Invocation CPU 125.9s  RSS 461MB
+	Command being timed: "/home/stoch/Desktop/PINNS/.venv/bin/python verify_1d_wkb.py"
+	User time (seconds): 126.10
+	System time (seconds): 5.64
+	Percent of CPU this job got: 159%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:22.49
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 492984
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 639
+	Minor (reclaiming a frame) page faults: 171747
+	Voluntary context switches: 283535
+	Involuntary context switches: 49695
+	Swaps: 0
+	File system inputs: 71464
+	File system outputs: 48
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

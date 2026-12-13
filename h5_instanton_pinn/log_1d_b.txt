@@ -1,0 +1,8 @@
+
+=== digital_K50: exact price 1.478278e-08  MC var/path 1.467e-08  theta*=-11.262
+  WKB train 18.8s  final loss 5.232e-01  price exp(v)=1.7891e-08 proxy-exact 1.4257e-08
+  vanilla train 17.1s  loss 2.822e+01  price u=4.9780e-02
+  vanilla_mc               mean 0.00000e+00  se 0.00e+00  z +nan  hits      0  ESS       0.0  VRF inf  cpu 0.16s
+  const_drift_is           mean 1.46076e-08  se 1.17e-10  z -1.50  hits  53549  ESS   13547.9  VRF 1.078e+07  cpu 0.20s
+  wkb_pinn_doob_is         mean 1.48987e-08  se 4.93e-11  z +2.35  hits  72708  ESS   47740.6  VRF 6.039e+07  cpu 5.55s
+  oracle_doob_is           mean 1.48048e-08  se 4.78e-11  z +0.46  hits  82553  ESS   48935.3  VRF 6.416e+07  cpu 0.35s

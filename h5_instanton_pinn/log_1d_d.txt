@@ -1,0 +1,3 @@
+
+=== put_K50: exact price 1.540822e-08  MC var/path 3.049e-08  theta*=-11.594
+  WKB train 17.1s  final loss 1.334e-02  price exp(v)=1.5612e-08 proxy-exact 2.0618e-08

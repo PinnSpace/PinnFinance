@@ -1,0 +1,4 @@
+B_d5_g1 {'linear_price_pde_maxabs': 4.275791276597829e-09, 'pinn_u_maxabs': 2.2737367544323206e-13, 'pinn_R_maxabs': 1.1368683772161603e-13, 'pinn_R_scale': 260.968257505203, 'poly_generator_maxabs': 1.3322676295501878e-15, 'poly_generator_scale': 5.40382488928044}
+C_d10_g2 {'linear_price_pde_maxabs': 7.613661966388019e-06, 'pinn_u_maxabs': 5.684341886080801e-13, 'pinn_R_maxabs': 1.9895196601282805e-13, 'pinn_R_scale': 308.67761676395946, 'poly_generator_maxabs': 3.552713678800501e-15, 'poly_generator_scale': 9.054863373282183}
+B_d5_g2 {'linear_price_pde_maxabs': 1.2304557735265398e-05, 'pinn_u_maxabs': 2.7000623958883807e-13, 'pinn_R_maxabs': 1.7053025658242404e-13, 'pinn_R_scale': 261.26654555627124, 'poly_generator_maxabs': 3.552713678800501e-15, 'poly_generator_scale': 12.631400378728381}
+ALL_PASS True

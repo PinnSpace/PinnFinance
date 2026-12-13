@@ -1,0 +1,3 @@
+d=10 worst K=0.3 sv: J=-15.49 price 7.304e-08 (relse 0.509) event P 1.729e-06 relvar 5183.49
+d=10 worst K=0.3 cv: J=-56.86 price 1.843e-26 (relse 0.021) event P 5.301e-24 relvar 8.49
+d=10 worst K=0.36 sv: J=-13.67 price 4.564e-07 (relse 0.225) event P 1.450e-05 relvar 1014.39

@@ -1,0 +1,1736 @@
+{
+ "meta": {
+  "T_day": 1.0,
+  "N_bins": 78,
+  "bin_minutes": 5.0,
+  "Q0": 1.0,
+  "gamma": 0.5,
+  "tau0_min": 1.0,
+  "c_bps_per_day^gamma": 20.20989561341141,
+  "eta_temp_bps": 8.0,
+  "risk_lambda_sigma2_bps": 10.0,
+  "uncapped_vmax": 40.0,
+  "liquidity_OU": {
+   "kappa": 5.0,
+   "xi": 0.9486832980505138,
+   "stationary_std": 0.3
+  },
+  "eps_g": 0.0001,
+  "K_term": 20000.0,
+  "units": "costs in bps of initial notional; v in Q0/day (TWAP=1)"
+ },
+ "kernel": {
+  "rho": [
+   0.714328765923047,
+   9.416970756211423,
+   59.57864288866627,
+   352.2422705637113
+  ],
+  "alpha": [
+   40.09683088291034,
+   66.50388731379492,
+   135.84823433864017,
+   152.20051103611942
+  ],
+  "lift_diag": {
+   "max_rel_err_0_to_T": 0.027269186879769765,
+   "rms_rel_err_0_to_T": 0.00744572249287907,
+   "int_0T_power": 38.4248426071634,
+   "int_0T_4mode": 38.42812001596774,
+   "G5m_power": 162.937387501531,
+   "G5m_4mode": 163.6248451993017,
+   "half_lives_min": [
+    378.43555140757195,
+    28.706407550439828,
+    4.537320544939828,
+    0.7674473594147571
+   ]
+  },
+  "ow_match": {
+   "slow": {
+    "rho": 4.4559343742326245,
+    "kappa": 173.2444567577472,
+    "half_life_min": 60.66682713767141,
+    "int_0T": 38.42812001596774,
+    "G5m": 163.6248451993017
+   },
+   "fast": {
+    "rho": 342.1423196335132,
+    "kappa": 13147.886121418247,
+    "half_life_min": 0.790102202814141,
+    "int_0T": 38.42812001596776,
+    "G5m": 163.6248451993017
+   },
+   "targets": {
+    "int_0T": 38.42812001596774,
+    "G5m": 163.6248451993017
+   }
+  }
+ },
+ "lq_verification": {
+  "J_kkt_quadform": 35.92283087107497,
+  "J_kkt_statespace": 35.92283087107496,
+  "abs_diff_quadform_vs_statespace": 1.4210854715202004e-14,
+  "J_nl_slsqp_delta1": 35.9228308710751,
+  "max_abs_v_diff_nl_vs_kkt": 3.90690025886542e-07,
+  "fredholm_convergence": [
+   {
+    "N": 78,
+    "J_opt": 35.92283087107497,
+    "nu": 62.29765050501842,
+    "EL_maxreldev": 0.0027777900600317587,
+    "EL_medreldev": 6.569758773879525e-06,
+    "v_first": 1.6816302857210672,
+    "v_mid": 0.8786515923370082
+   },
+   {
+    "N": 156,
+    "J_opt": 35.921998088463845,
+    "nu": 62.296070024794545,
+    "EL_maxreldev": 0.0013450571272858214,
+    "EL_medreldev": 1.6750446483672648e-06,
+    "v_first": 1.7373686238130808,
+    "v_mid": 0.8793104877819489
+   },
+   {
+    "N": 390,
+    "J_opt": 35.921740300758685,
+    "nu": 62.29557958415838,
+    "EL_maxreldev": 0.00035782944448036456,
+    "EL_medreldev": 2.709786025788747e-07,
+    "v_first": 1.7834438980361758,
+    "v_mid": 0.8797217494579979
+   },
+   {
+    "N": 780,
+    "J_opt": 35.92170182590872,
+    "nu": 62.29550631328421,
+    "EL_maxreldev": 0.00010814761810154615,
+    "EL_medreldev": 6.786789779221044e-08,
+    "v_first": 1.8027937141085448,
+    "v_mid": 0.8798617963855944
+   },
+   {
+    "N": 1170,
+    "J_opt": 35.92169464278653,
+    "nu": 62.29549263141873,
+    "EL_maxreldev": 5.132302265626064e-05,
+    "EL_medreldev": 3.017349372077734e-08,
+    "v_first": 1.8098889403636458,
+    "v_mid": 0.8799088235044189
+   }
+  ],
+  "J_opt_powerlaw_kernel": 35.91713479050433,
+  "J_opt_4mode_kernel": 35.92283087107497,
+  "J_powopt_schedule_in_4mode_market": 35.92287997752274,
+  "J_twap_powerlaw": 36.33333333333333,
+  "J_twap_4mode": 36.33687798521416
+ },
+ "eta_AC": 33.003544651880816,
+ "deterministic": {
+  "d1.00_capinf": {
+   "delta": 1.0,
+   "cap": 40.0,
+   "costs_bps": {
+    "TWAP": 36.336877985214166,
+    "AC": 36.20412277503911,
+    "OW_naive": 36.22093531864557,
+    "OW_capaware": 36.220935315728724,
+    "OW_fastroot_naive": 36.20643013098475,
+    "LQ4_naive": 35.92283087107498,
+    "LQ4_capaware": 35.922830871074964,
+    "OW_burst_overlay": 36.220935315728724,
+    "NL_direct_opt": 35.922830871074964
+   },
+   "parts_bps": {
+    "TWAP": {
+     "transient": 25.003544651880823,
+     "temporary": 8.00000000000001,
+     "risk": 3.3333333333333344,
+     "terminal": 0.0
+    },
+    "AC": {
+     "transient": 24.98440896600298,
+     "temporary": 8.01541729609561,
+     "risk": 3.204296512940518,
+     "terminal": 0.0
+    },
+    "OW_naive": {
+     "transient": 24.536091075775424,
+     "temporary": 8.701501223845586,
+     "risk": 2.983343019024557,
+     "terminal": 0.0
+    },
+    "OW_capaware": {
+     "transient": 24.536091079167527,
+     "temporary": 8.70150122360682,
+     "risk": 2.983343012954382,
+     "terminal": 0.0
+    },
+    "OW_fastroot_naive": {
+     "transient": 24.959405113401978,
+     "temporary": 8.011609406470747,
+     "risk": 3.235415611112023,
+     "terminal": 0.0
+    },
+    "LQ4_naive": {
+     "transient": 24.685707949052983,
+     "temporary": 8.223375008964156,
+     "risk": 3.013747913057844,
+     "terminal": 0.0
+    },
+    "LQ4_capaware": {
+     "transient": 24.685707947929387,
+     "temporary": 8.223375007574734,
+     "risk": 3.013747915570848,
+     "terminal": 0.0
+    },
+    "OW_burst_overlay": {
+     "transient": 24.536091079167527,
+     "temporary": 8.70150122360682,
+     "risk": 2.983343012954382,
+     "terminal": 0.0
+    },
+    "NL_direct_opt": {
+     "transient": 24.685707947929387,
+     "temporary": 8.223375007574734,
+     "risk": 3.013747915570848,
+     "terminal": 0.0
+    }
+   },
+   "gap_pct_vs_opt": {
+    "TWAP": 1.1526015742612028,
+    "AC": 0.78304492475465,
+    "OW_naive": 0.82984675857114,
+    "OW_capaware": 0.8298467504513685,
+    "OW_fastroot_naive": 0.7894680152786604,
+    "LQ4_naive": 4.440892098500626e-14,
+    "LQ4_capaware": 0.0,
+    "OW_burst_overlay": 0.8298467504513685,
+    "NL_direct_opt": 0.0
+   },
+   "IS_bps_excl_risk": {
+    "TWAP": 33.00354465188083,
+    "AC": 32.999826262098594,
+    "OW_naive": 33.237592299621014,
+    "OW_capaware": 33.237592302774345,
+    "OW_fastroot_naive": 32.971014519872725,
+    "LQ4_naive": 32.90908295801714,
+    "LQ4_capaware": 32.90908295550412,
+    "OW_burst_overlay": 33.237592302774345,
+    "NL_direct_opt": 32.90908295550412
+   },
+   "burst_overlay_p": 1,
+   "n_starts": 28,
+   "multistart_best5": [
+    35.92283087107497,
+    35.92283087107497,
+    35.92283087107497,
+    35.92283087107499,
+    35.92283087107499
+   ],
+   "multistart_frac_within_0.1pct": 1.0,
+   "burstiness_opt": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.16709840198769552
+   },
+   "burstiness_OW": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.29612101065417973
+   }
+  },
+  "d0.75_capinf": {
+   "delta": 0.75,
+   "cap": 40.0,
+   "costs_bps": {
+    "TWAP": 36.31374968297133,
+    "AC": 36.07260466549424,
+    "OW_naive": 35.603880653608435,
+    "OW_capaware": 35.60388064095545,
+    "OW_fastroot_naive": 36.10866647331728,
+    "LQ4_naive": 35.580267385409265,
+    "LQ4_capaware": 35.580267387618264,
+    "OW_burst_overlay": 35.60388064095545,
+    "NL_direct_opt": 35.15019508289119
+   },
+   "parts_bps": {
+    "TWAP": {
+     "transient": 24.980416349637995,
+     "temporary": 7.999999999999999,
+     "risk": 3.3333333333333344,
+     "terminal": 0.0
+    },
+    "AC": {
+     "transient": 24.858213722892582,
+     "temporary": 8.01009442966114,
+     "risk": 3.204296512940518,
+     "terminal": 0.0
+    },
+    "OW_naive": {
+     "transient": 24.175377150115448,
+     "temporary": 8.445160484468426,
+     "risk": 2.983343019024557,
+     "terminal": 0.0
+    },
+    "OW_capaware": {
+     "transient": 24.175377143929524,
+     "temporary": 8.445160484071547,
+     "risk": 2.983343012954382,
+     "terminal": 0.0
+    },
+    "OW_fastroot_naive": {
+     "transient": 24.865673758447052,
+     "temporary": 8.007577103758202,
+     "risk": 3.235415611112023,
+     "terminal": 0.0
+    },
+    "LQ4_naive": {
+     "transient": 24.423129788637773,
+     "temporary": 8.143389683713648,
+     "risk": 3.013747913057844,
+     "terminal": 0.0
+    },
+    "LQ4_capaware": {
+     "transient": 24.423129789312345,
+     "temporary": 8.143389682735076,
+     "risk": 3.013747915570848,
+     "terminal": 0.0
+    },
+    "OW_burst_overlay": {
+     "transient": 24.175377143929524,
+     "temporary": 8.445160484071547,
+     "risk": 2.983343012954382,
+     "terminal": 0.0
+    },
+    "NL_direct_opt": {
+     "transient": 23.935644049777633,
+     "temporary": 8.721760265343164,
+     "risk": 2.4927907677703907,
+     "terminal": 0.0
+    }
+   },
+   "gap_pct_vs_opt": {
+    "TWAP": 3.310236535917488,
+    "AC": 2.6241947745320404,
+    "OW_naive": 1.290705697784511,
+    "OW_capaware": 1.2907056617876167,
+    "OW_fastroot_naive": 2.726788252997814,
+    "LQ4_naive": 1.223527498222654,
+    "LQ4_capaware": 1.2235275045070937,
+    "OW_burst_overlay": 1.2907056617876167,
+    "NL_direct_opt": 0.0
+   },
+   "IS_bps_excl_risk": {
+    "TWAP": 32.98041634963799,
+    "AC": 32.86830815255372,
+    "OW_naive": 32.620537634583876,
+    "OW_capaware": 32.620537628001074,
+    "OW_fastroot_naive": 32.87325086220525,
+    "LQ4_naive": 32.56651947235142,
+    "LQ4_capaware": 32.56651947204742,
+    "OW_burst_overlay": 32.620537628001074,
+    "NL_direct_opt": 32.6574043151208
+   },
+   "burst_overlay_p": 1,
+   "n_starts": 29,
+   "multistart_best5": [
+    35.15019508289118,
+    35.15019508289118,
+    35.1501950828912,
+    35.1501950828912,
+    35.1501950828912
+   ],
+   "multistart_frac_within_0.1pct": 0.4482758620689655,
+   "burstiness_opt": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.382025331024876
+   },
+   "burstiness_OW": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.29612101065417973
+   }
+  },
+  "d0.50_capinf": {
+   "delta": 0.5,
+   "cap": 40.0,
+   "costs_bps": {
+    "TWAP": 36.0880926846751,
+    "AC": 35.74621747127904,
+    "OW_naive": 34.989533445920166,
+    "OW_capaware": 34.98953342614138,
+    "OW_fastroot_naive": 35.814217856503255,
+    "LQ4_naive": 35.111479736944794,
+    "LQ4_capaware": 35.111479741381785,
+    "OW_burst_overlay": 31.544343292738056,
+    "NL_direct_opt": 31.544343292738056
+   },
+   "parts_bps": {
+    "TWAP": {
+     "transient": 24.754759351341754,
+     "temporary": 8.000000000000004,
+     "risk": 3.3333333333333344,
+     "terminal": 0.0
+    },
+    "AC": {
+     "transient": 24.53616571230987,
+     "temporary": 8.005755246028652,
+     "risk": 3.204296512940518,
+     "terminal": 0.0
+    },
+    "OW_naive": {
+     "transient": 23.759743035252974,
+     "temporary": 8.246447391642635,
+     "risk": 2.983343019024557,
+     "terminal": 0.0
+    },
+    "OW_capaware": {
+     "transient": 23.759743021893534,
+     "temporary": 8.246447391293469,
+     "risk": 2.983343012954382,
+     "terminal": 0.0
+    },
+    "OW_fastroot_naive": {
+     "transient": 24.574495704287706,
+     "temporary": 8.004306541103526,
+     "risk": 3.235415611112023,
+     "terminal": 0.0
+    },
+    "LQ4_naive": {
+     "transient": 24.017513365889922,
+     "temporary": 8.08021845799703,
+     "risk": 3.013747913057844,
+     "terminal": 0.0
+    },
+    "LQ4_capaware": {
+     "transient": 24.01751336841025,
+     "temporary": 8.080218457400694,
+     "risk": 3.013747915570848,
+     "terminal": 0.0
+    },
+    "OW_burst_overlay": {
+     "transient": 14.408901624686639,
+     "temporary": 14.276239906328291,
+     "risk": 2.859201761723126,
+     "terminal": -1.4362498031826647e-16
+    },
+    "NL_direct_opt": {
+     "transient": 14.408901624686637,
+     "temporary": 14.276239906328293,
+     "risk": 2.8592017617231265,
+     "terminal": 0.0
+    }
+   },
+   "gap_pct_vs_opt": {
+    "TWAP": 14.40432393779798,
+    "AC": 13.320531480229958,
+    "OW_naive": 10.92173681097124,
+    "OW_capaware": 10.921736748269705,
+    "OW_fastroot_naive": 13.536102254974459,
+    "LQ4_naive": 11.308323686129619,
+    "LQ4_capaware": 11.3083237001955,
+    "OW_burst_overlay": 0.0,
+    "NL_direct_opt": 0.0
+   },
+   "IS_bps_excl_risk": {
+    "TWAP": 32.75475935134176,
+    "AC": 32.54192095833852,
+    "OW_naive": 32.00619042689561,
+    "OW_capaware": 32.006190413187,
+    "OW_fastroot_naive": 32.57880224539123,
+    "LQ4_naive": 32.09773182388695,
+    "LQ4_capaware": 32.09773182581094,
+    "OW_burst_overlay": 28.685141531014928,
+    "NL_direct_opt": 28.685141531014928
+   },
+   "burst_overlay_p": 3,
+   "n_starts": 30,
+   "multistart_best5": [
+    31.544343292738233,
+    32.03818736149916,
+    32.10588910868186,
+    32.26605202450232,
+    32.26605202450233
+   ],
+   "multistart_frac_within_0.1pct": 0.03333333333333333,
+   "burstiness_opt": {
+    "idle_frac": 0.6578947368421053,
+    "switches": 50,
+    "cv": 1.4746183124143692
+   },
+   "burstiness_OW": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.29612101065417973
+   }
+  },
+  "d1.00_cap3.0": {
+   "delta": 1.0,
+   "cap": 3.0,
+   "costs_bps": {
+    "TWAP": 36.336877985214166,
+    "AC": 36.20412277503911,
+    "OW_naive": 36.22093531864557,
+    "OW_capaware": 36.220935315728724,
+    "OW_fastroot_naive": 36.20643013098475,
+    "LQ4_naive": 35.92283087107498,
+    "LQ4_capaware": 35.922830871074964,
+    "OW_burst_overlay": 36.220935315728724,
+    "NL_direct_opt": 35.922830871074964
+   },
+   "parts_bps": {
+    "TWAP": {
+     "transient": 25.003544651880823,
+     "temporary": 8.00000000000001,
+     "risk": 3.3333333333333344,
+     "terminal": 0.0
+    },
+    "AC": {
+     "transient": 24.98440896600298,
+     "temporary": 8.01541729609561,
+     "risk": 3.204296512940518,
+     "terminal": 0.0
+    },
+    "OW_naive": {
+     "transient": 24.536091075775424,
+     "temporary": 8.701501223845586,
+     "risk": 2.983343019024557,
+     "terminal": 0.0
+    },
+    "OW_capaware": {
+     "transient": 24.536091079167527,
+     "temporary": 8.70150122360682,
+     "risk": 2.983343012954382,
+     "terminal": 0.0
+    },
+    "OW_fastroot_naive": {
+     "transient": 24.959405113401978,
+     "temporary": 8.011609406470747,
+     "risk": 3.235415611112023,
+     "terminal": 0.0
+    },
+    "LQ4_naive": {
+     "transient": 24.685707949052983,
+     "temporary": 8.223375008964156,
+     "risk": 3.013747913057844,
+     "terminal": 0.0
+    },
+    "LQ4_capaware": {
+     "transient": 24.685707947929387,
+     "temporary": 8.223375007574734,
+     "risk": 3.013747915570848,
+     "terminal": 0.0
+    },
+    "OW_burst_overlay": {
+     "transient": 24.536091079167527,
+     "temporary": 8.70150122360682,
+     "risk": 2.983343012954382,
+     "terminal": 0.0
+    },
+    "NL_direct_opt": {
+     "transient": 24.685707947929387,
+     "temporary": 8.223375007574734,
+     "risk": 3.013747915570848,
+     "terminal": 0.0
+    }
+   },
+   "gap_pct_vs_opt": {
+    "TWAP": 1.1526015742612028,
+    "AC": 0.78304492475465,
+    "OW_naive": 0.82984675857114,
+    "OW_capaware": 0.8298467504513685,
+    "OW_fastroot_naive": 0.7894680152786604,
+    "LQ4_naive": 4.440892098500626e-14,
+    "LQ4_capaware": 0.0,
+    "OW_burst_overlay": 0.8298467504513685,
+    "NL_direct_opt": 0.0
+   },
+   "IS_bps_excl_risk": {
+    "TWAP": 33.00354465188083,
+    "AC": 32.999826262098594,
+    "OW_naive": 33.237592299621014,
+    "OW_capaware": 33.237592302774345,
+    "OW_fastroot_naive": 32.971014519872725,
+    "LQ4_naive": 32.90908295801714,
+    "LQ4_capaware": 32.90908295550412,
+    "OW_burst_overlay": 33.237592302774345,
+    "NL_direct_opt": 32.90908295550412
+   },
+   "burst_overlay_p": 1,
+   "n_starts": 31,
+   "multistart_best5": [
+    35.92283087107497,
+    35.92283087107498,
+    35.92283087107498,
+    35.92283087107499,
+    35.92283087107499
+   ],
+   "multistart_frac_within_0.1pct": 1.0,
+   "burstiness_opt": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.16709840198769552
+   },
+   "burstiness_OW": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.29612101065417973
+   }
+  },
+  "d0.75_cap3.0": {
+   "delta": 0.75,
+   "cap": 3.0,
+   "costs_bps": {
+    "TWAP": 36.31374968297133,
+    "AC": 36.07260466549424,
+    "OW_naive": 35.603880653608435,
+    "OW_capaware": 35.60388064095545,
+    "OW_fastroot_naive": 36.10866647331728,
+    "LQ4_naive": 35.580267385409265,
+    "LQ4_capaware": 35.580267387618264,
+    "OW_burst_overlay": 35.60388064095545,
+    "NL_direct_opt": 35.15019508289119
+   },
+   "parts_bps": {
+    "TWAP": {
+     "transient": 24.980416349637995,
+     "temporary": 7.999999999999999,
+     "risk": 3.3333333333333344,
+     "terminal": 0.0
+    },
+    "AC": {
+     "transient": 24.858213722892582,
+     "temporary": 8.01009442966114,
+     "risk": 3.204296512940518,
+     "terminal": 0.0
+    },
+    "OW_naive": {
+     "transient": 24.175377150115448,
+     "temporary": 8.445160484468426,
+     "risk": 2.983343019024557,
+     "terminal": 0.0
+    },
+    "OW_capaware": {
+     "transient": 24.175377143929524,
+     "temporary": 8.445160484071547,
+     "risk": 2.983343012954382,
+     "terminal": 0.0
+    },
+    "OW_fastroot_naive": {
+     "transient": 24.865673758447052,
+     "temporary": 8.007577103758202,
+     "risk": 3.235415611112023,
+     "terminal": 0.0
+    },
+    "LQ4_naive": {
+     "transient": 24.423129788637773,
+     "temporary": 8.143389683713648,
+     "risk": 3.013747913057844,
+     "terminal": 0.0
+    },
+    "LQ4_capaware": {
+     "transient": 24.423129789312345,
+     "temporary": 8.143389682735076,
+     "risk": 3.013747915570848,
+     "terminal": 0.0
+    },
+    "OW_burst_overlay": {
+     "transient": 24.175377143929524,
+     "temporary": 8.445160484071547,
+     "risk": 2.983343012954382,
+     "terminal": 0.0
+    },
+    "NL_direct_opt": {
+     "transient": 23.935644049777633,
+     "temporary": 8.721760265343164,
+     "risk": 2.4927907677703907,
+     "terminal": 0.0
+    }
+   },
+   "gap_pct_vs_opt": {
+    "TWAP": 3.310236535917488,
+    "AC": 2.6241947745320404,
+    "OW_naive": 1.290705697784511,
+    "OW_capaware": 1.2907056617876167,
+    "OW_fastroot_naive": 2.726788252997814,
+    "LQ4_naive": 1.223527498222654,
+    "LQ4_capaware": 1.2235275045070937,
+    "OW_burst_overlay": 1.2907056617876167,
+    "NL_direct_opt": 0.0
+   },
+   "IS_bps_excl_risk": {
+    "TWAP": 32.98041634963799,
+    "AC": 32.86830815255372,
+    "OW_naive": 32.620537634583876,
+    "OW_capaware": 32.620537628001074,
+    "OW_fastroot_naive": 32.87325086220525,
+    "LQ4_naive": 32.56651947235142,
+    "LQ4_capaware": 32.56651947204742,
+    "OW_burst_overlay": 32.620537628001074,
+    "NL_direct_opt": 32.6574043151208
+   },
+   "burst_overlay_p": 1,
+   "n_starts": 31,
+   "multistart_best5": [
+    35.15019508289118,
+    35.15019508289118,
+    35.15019508289118,
+    35.15019508289119,
+    35.15019508289121
+   ],
+   "multistart_frac_within_0.1pct": 0.7096774193548387,
+   "burstiness_opt": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.382025331024876
+   },
+   "burstiness_OW": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.29612101065417973
+   }
+  },
+  "d0.50_cap3.0": {
+   "delta": 0.5,
+   "cap": 3.0,
+   "costs_bps": {
+    "TWAP": 36.0880926846751,
+    "AC": 35.74621747127904,
+    "OW_naive": 34.989533445920166,
+    "OW_capaware": 34.98953342614138,
+    "OW_fastroot_naive": 35.814217856503255,
+    "LQ4_naive": 35.111479736944794,
+    "LQ4_capaware": 35.111479741381785,
+    "OW_burst_overlay": 31.667975784563268,
+    "NL_direct_opt": 31.66797578456326
+   },
+   "parts_bps": {
+    "TWAP": {
+     "transient": 24.754759351341754,
+     "temporary": 8.000000000000004,
+     "risk": 3.3333333333333344,
+     "terminal": 0.0
+    },
+    "AC": {
+     "transient": 24.53616571230987,
+     "temporary": 8.005755246028652,
+     "risk": 3.204296512940518,
+     "terminal": 0.0
+    },
+    "OW_naive": {
+     "transient": 23.759743035252974,
+     "temporary": 8.246447391642635,
+     "risk": 2.983343019024557,
+     "terminal": 0.0
+    },
+    "OW_capaware": {
+     "transient": 23.759743021893534,
+     "temporary": 8.246447391293469,
+     "risk": 2.983343012954382,
+     "terminal": 0.0
+    },
+    "OW_fastroot_naive": {
+     "transient": 24.574495704287706,
+     "temporary": 8.004306541103526,
+     "risk": 3.235415611112023,
+     "terminal": 0.0
+    },
+    "LQ4_naive": {
+     "transient": 24.017513365889922,
+     "temporary": 8.08021845799703,
+     "risk": 3.013747913057844,
+     "terminal": 0.0
+    },
+    "LQ4_capaware": {
+     "transient": 24.01751336841025,
+     "temporary": 8.080218457400694,
+     "risk": 3.013747915570848,
+     "terminal": 0.0
+    },
+    "OW_burst_overlay": {
+     "transient": 16.016027927285823,
+     "temporary": 12.775776569557197,
+     "risk": 2.8761712877202474,
+     "terminal": 0.0
+    },
+    "NL_direct_opt": {
+     "transient": 16.01602792728582,
+     "temporary": 12.775776569557197,
+     "risk": 2.876171287720248,
+     "terminal": 0.0
+    }
+   },
+   "gap_pct_vs_opt": {
+    "TWAP": 13.957686876426267,
+    "AC": 12.87812556906065,
+    "OW_naive": 10.48869584830243,
+    "OW_capaware": 10.488695785845682,
+    "OW_fastroot_naive": 13.092854750637727,
+    "LQ4_naive": 10.873773479579608,
+    "LQ4_capaware": 10.873773493590576,
+    "OW_burst_overlay": 2.220446049250313e-14,
+    "NL_direct_opt": 0.0
+   },
+   "IS_bps_excl_risk": {
+    "TWAP": 32.75475935134176,
+    "AC": 32.54192095833852,
+    "OW_naive": 32.00619042689561,
+    "OW_capaware": 32.006190413187,
+    "OW_fastroot_naive": 32.57880224539123,
+    "LQ4_naive": 32.09773182388695,
+    "LQ4_capaware": 32.09773182581094,
+    "OW_burst_overlay": 28.79180449684302,
+    "NL_direct_opt": 28.791804496843014
+   },
+   "burst_overlay_p": 3,
+   "n_starts": 31,
+   "multistart_best5": [
+    31.667975784563275,
+    32.08270029719109,
+    32.25585658250628,
+    32.25585658250628,
+    32.25935754214604
+   ],
+   "multistart_frac_within_0.1pct": 0.03225806451612903,
+   "burstiness_opt": {
+    "idle_frac": 0.5714285714285714,
+    "switches": 50,
+    "cv": 1.2444883424540192
+   },
+   "burstiness_OW": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.29612101065417973
+   }
+  },
+  "d1.00_cap2.0": {
+   "delta": 1.0,
+   "cap": 2.0,
+   "costs_bps": {
+    "TWAP": 36.336877985214166,
+    "AC": 36.20412277503911,
+    "OW_naive": 36.22162491601473,
+    "OW_capaware": 36.21745377390975,
+    "OW_fastroot_naive": 36.20643013098475,
+    "LQ4_naive": 35.92283087107498,
+    "LQ4_capaware": 35.922830871074964,
+    "OW_burst_overlay": 36.21745377390975,
+    "NL_direct_opt": 35.922830871074964
+   },
+   "parts_bps": {
+    "TWAP": {
+     "transient": 25.003544651880823,
+     "temporary": 8.00000000000001,
+     "risk": 3.3333333333333344,
+     "terminal": 0.0
+    },
+    "AC": {
+     "transient": 24.98440896600298,
+     "temporary": 8.01541729609561,
+     "risk": 3.204296512940518,
+     "terminal": 0.0
+    },
+    "OW_naive": {
+     "transient": 24.537705825669658,
+     "temporary": 8.700424565833488,
+     "risk": 2.983494524511586,
+     "terminal": 0.0
+    },
+    "OW_capaware": {
+     "transient": 24.537975107416745,
+     "temporary": 8.694010202838914,
+     "risk": 2.9854684636540907,
+     "terminal": 0.0
+    },
+    "OW_fastroot_naive": {
+     "transient": 24.959405113401978,
+     "temporary": 8.011609406470747,
+     "risk": 3.235415611112023,
+     "terminal": 0.0
+    },
+    "LQ4_naive": {
+     "transient": 24.685707949052983,
+     "temporary": 8.223375008964156,
+     "risk": 3.013747913057844,
+     "terminal": 0.0
+    },
+    "LQ4_capaware": {
+     "transient": 24.685707947929387,
+     "temporary": 8.223375007574734,
+     "risk": 3.013747915570848,
+     "terminal": 0.0
+    },
+    "OW_burst_overlay": {
+     "transient": 24.537975107416745,
+     "temporary": 8.694010202838914,
+     "risk": 2.9854684636540907,
+     "terminal": 0.0
+    },
+    "NL_direct_opt": {
+     "transient": 24.685707947929387,
+     "temporary": 8.223375007574734,
+     "risk": 3.013747915570848,
+     "terminal": 0.0
+    }
+   },
+   "gap_pct_vs_opt": {
+    "TWAP": 1.1526015742612028,
+    "AC": 0.78304492475465,
+    "OW_naive": 0.8317664217837528,
+    "OW_capaware": 0.8201550259003154,
+    "OW_fastroot_naive": 0.7894680152786604,
+    "LQ4_naive": 4.440892098500626e-14,
+    "LQ4_capaware": 0.0,
+    "OW_burst_overlay": 0.8201550259003154,
+    "NL_direct_opt": 0.0
+   },
+   "IS_bps_excl_risk": {
+    "TWAP": 33.00354465188083,
+    "AC": 32.999826262098594,
+    "OW_naive": 33.23813039150315,
+    "OW_capaware": 33.23198531025566,
+    "OW_fastroot_naive": 32.971014519872725,
+    "LQ4_naive": 32.90908295801714,
+    "LQ4_capaware": 32.90908295550412,
+    "OW_burst_overlay": 33.23198531025566,
+    "NL_direct_opt": 32.90908295550412
+   },
+   "burst_overlay_p": 1,
+   "n_starts": 31,
+   "multistart_best5": [
+    35.92283087107497,
+    35.92283087107498,
+    35.92283087107498,
+    35.922830871074986,
+    35.922830871074986
+   ],
+   "multistart_frac_within_0.1pct": 1.0,
+   "burstiness_opt": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.16709840198769552
+   },
+   "burstiness_OW": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.2945356945344048
+   }
+  },
+  "d0.75_cap2.0": {
+   "delta": 0.75,
+   "cap": 2.0,
+   "costs_bps": {
+    "TWAP": 36.31374968297133,
+    "AC": 36.07260466549424,
+    "OW_naive": 35.605245663112555,
+    "OW_capaware": 35.60755880021597,
+    "OW_fastroot_naive": 36.10866647331728,
+    "LQ4_naive": 35.580267385409265,
+    "LQ4_capaware": 35.580267387618264,
+    "OW_burst_overlay": 35.60755880021597,
+    "NL_direct_opt": 35.19540614607493
+   },
+   "parts_bps": {
+    "TWAP": {
+     "transient": 24.980416349637995,
+     "temporary": 7.999999999999999,
+     "risk": 3.3333333333333344,
+     "terminal": 0.0
+    },
+    "AC": {
+     "transient": 24.858213722892582,
+     "temporary": 8.01009442966114,
+     "risk": 3.204296512940518,
+     "terminal": 0.0
+    },
+    "OW_naive": {
+     "transient": 24.17718721188208,
+     "temporary": 8.444563926718889,
+     "risk": 2.983494524511586,
+     "terminal": 0.0
+    },
+    "OW_capaware": {
+     "transient": 24.181368490147303,
+     "temporary": 8.440721846414574,
+     "risk": 2.9854684636540907,
+     "terminal": 0.0
+    },
+    "OW_fastroot_naive": {
+     "transient": 24.865673758447052,
+     "temporary": 8.007577103758202,
+     "risk": 3.235415611112023,
+     "terminal": 0.0
+    },
+    "LQ4_naive": {
+     "transient": 24.423129788637773,
+     "temporary": 8.143389683713648,
+     "risk": 3.013747913057844,
+     "terminal": 0.0
+    },
+    "LQ4_capaware": {
+     "transient": 24.423129789312345,
+     "temporary": 8.143389682735076,
+     "risk": 3.013747915570848,
+     "terminal": 0.0
+    },
+    "OW_burst_overlay": {
+     "transient": 24.181368490147303,
+     "temporary": 8.440721846414574,
+     "risk": 2.9854684636540907,
+     "terminal": 0.0
+    },
+    "NL_direct_opt": {
+     "transient": 24.084270627517625,
+     "temporary": 8.555609960836524,
+     "risk": 2.555525557720783,
+     "terminal": 0.0
+    }
+   },
+   "gap_pct_vs_opt": {
+    "TWAP": 3.1775270109253073,
+    "AC": 2.4923665201605827,
+    "OW_naive": 1.1644687813421761,
+    "OW_capaware": 1.1710410512964176,
+    "OW_fastroot_naive": 2.594828209829303,
+    "LQ4_naive": 1.0934985030063515,
+    "LQ4_capaware": 1.093498509282731,
+    "OW_burst_overlay": 1.1710410512964176,
+    "NL_direct_opt": 0.0
+   },
+   "IS_bps_excl_risk": {
+    "TWAP": 32.98041634963799,
+    "AC": 32.86830815255372,
+    "OW_naive": 32.62175113860097,
+    "OW_capaware": 32.622090336561875,
+    "OW_fastroot_naive": 32.87325086220525,
+    "LQ4_naive": 32.56651947235142,
+    "LQ4_capaware": 32.56651947204742,
+    "OW_burst_overlay": 32.622090336561875,
+    "NL_direct_opt": 32.639880588354146
+   },
+   "burst_overlay_p": 1,
+   "n_starts": 31,
+   "multistart_best5": [
+    35.19540614607493,
+    35.19540614607493,
+    35.195406146074944,
+    35.195406146074944,
+    35.19540614607495
+   ],
+   "multistart_frac_within_0.1pct": 0.8387096774193549,
+   "burstiness_opt": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.3318097636606396
+   },
+   "burstiness_OW": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.2945356945344048
+   }
+  },
+  "d0.50_cap2.0": {
+   "delta": 0.5,
+   "cap": 2.0,
+   "costs_bps": {
+    "TWAP": 36.0880926846751,
+    "AC": 35.74621747127904,
+    "OW_naive": 34.99116083351946,
+    "OW_capaware": 34.997533643460706,
+    "OW_fastroot_naive": 35.814217856503255,
+    "LQ4_naive": 35.111479736944794,
+    "LQ4_capaware": 35.111479741381785,
+    "OW_burst_overlay": 32.35991811516526,
+    "NL_direct_opt": 32.35991811516526
+   },
+   "parts_bps": {
+    "TWAP": {
+     "transient": 24.754759351341754,
+     "temporary": 8.000000000000004,
+     "risk": 3.3333333333333344,
+     "terminal": 0.0
+    },
+    "AC": {
+     "transient": 24.53616571230987,
+     "temporary": 8.005755246028652,
+     "risk": 3.204296512940518,
+     "terminal": 0.0
+    },
+    "OW_naive": {
+     "transient": 23.76150674225226,
+     "temporary": 8.246159566755612,
+     "risk": 2.983494524511586,
+     "terminal": 0.0
+    },
+    "OW_capaware": {
+     "transient": 23.767915473195842,
+     "temporary": 8.24414970661077,
+     "risk": 2.9854684636540907,
+     "terminal": 0.0
+    },
+    "OW_fastroot_naive": {
+     "transient": 24.574495704287706,
+     "temporary": 8.004306541103526,
+     "risk": 3.235415611112023,
+     "terminal": 0.0
+    },
+    "LQ4_naive": {
+     "transient": 24.017513365889922,
+     "temporary": 8.08021845799703,
+     "risk": 3.013747913057844,
+     "terminal": 0.0
+    },
+    "LQ4_capaware": {
+     "transient": 24.01751336841025,
+     "temporary": 8.080218457400694,
+     "risk": 3.013747915570848,
+     "terminal": 0.0
+    },
+    "OW_burst_overlay": {
+     "transient": 18.805906145499748,
+     "temporary": 10.667701935331486,
+     "risk": 2.8863100343340244,
+     "terminal": 0.0
+    },
+    "NL_direct_opt": {
+     "transient": 18.805906145499748,
+     "temporary": 10.667701935331486,
+     "risk": 2.8863100343340244,
+     "terminal": 0.0
+    }
+   },
+   "gap_pct_vs_opt": {
+    "TWAP": 11.520964163882287,
+    "AC": 10.464486789065198,
+    "OW_naive": 8.131178543128282,
+    "OW_capaware": 8.150872072384342,
+    "OW_fastroot_naive": 10.674624481571726,
+    "LQ4_naive": 8.502993153403683,
+    "LQ4_capaware": 8.502993167115047,
+    "OW_burst_overlay": 0.0,
+    "NL_direct_opt": 0.0
+   },
+   "IS_bps_excl_risk": {
+    "TWAP": 32.75475935134176,
+    "AC": 32.54192095833852,
+    "OW_naive": 32.007666309007874,
+    "OW_capaware": 32.01206517980661,
+    "OW_fastroot_naive": 32.57880224539123,
+    "LQ4_naive": 32.09773182388695,
+    "LQ4_capaware": 32.09773182581094,
+    "OW_burst_overlay": 29.473608080831234,
+    "NL_direct_opt": 29.473608080831234
+   },
+   "burst_overlay_p": 4,
+   "n_starts": 31,
+   "multistart_best5": [
+    32.359918115165286,
+    32.90933213851622,
+    32.93358268547672,
+    32.996965524607766,
+    33.09843268390306
+   ],
+   "multistart_frac_within_0.1pct": 0.03225806451612903,
+   "burstiness_opt": {
+    "idle_frac": 0.41025641025641024,
+    "switches": 36,
+    "cv": 0.8932160933935593
+   },
+   "burstiness_OW": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.2945356945344048
+   }
+  },
+  "d1.00_cap1.5": {
+   "delta": 1.0,
+   "cap": 1.5,
+   "costs_bps": {
+    "TWAP": 36.336877985214166,
+    "AC": 36.20412277503911,
+    "OW_naive": 36.228120127337135,
+    "OW_capaware": 36.129360499984784,
+    "OW_fastroot_naive": 36.20643013098475,
+    "LQ4_naive": 35.9293848395484,
+    "LQ4_capaware": 35.927057582360646,
+    "OW_burst_overlay": 36.129360499984784,
+    "NL_direct_opt": 35.927057582360675
+   },
+   "parts_bps": {
+    "TWAP": {
+     "transient": 25.003544651880823,
+     "temporary": 8.00000000000001,
+     "risk": 3.3333333333333344,
+     "terminal": 0.0
+    },
+    "AC": {
+     "transient": 24.98440896600298,
+     "temporary": 8.01541729609561,
+     "risk": 3.204296512940518,
+     "terminal": 0.0
+    },
+    "OW_naive": {
+     "transient": 24.62619197600546,
+     "temporary": 8.590604927073775,
+     "risk": 3.0113232242578984,
+     "terminal": 0.0
+    },
+    "OW_capaware": {
+     "transient": 24.59549541671935,
+     "temporary": 8.484685072814772,
+     "risk": 3.049180010450659,
+     "terminal": 0.0
+    },
+    "OW_fastroot_naive": {
+     "transient": 24.959405113401978,
+     "temporary": 8.011609406470747,
+     "risk": 3.235415611112023,
+     "terminal": 0.0
+    },
+    "LQ4_naive": {
+     "transient": 24.69645903239395,
+     "temporary": 8.217512097894978,
+     "risk": 3.015413709259469,
+     "terminal": 0.0
+    },
+    "LQ4_capaware": {
+     "transient": 24.69881326886557,
+     "temporary": 8.20209593198817,
+     "risk": 3.0261483815069075,
+     "terminal": 0.0
+    },
+    "OW_burst_overlay": {
+     "transient": 24.59549541671935,
+     "temporary": 8.484685072814772,
+     "risk": 3.049180010450659,
+     "terminal": 0.0
+    },
+    "NL_direct_opt": {
+     "transient": 24.69881326372255,
+     "temporary": 8.202095879219717,
+     "risk": 3.026148439418408,
+     "terminal": 0.0
+    }
+   },
+   "gap_pct_vs_opt": {
+    "TWAP": 1.1407012720538123,
+    "AC": 0.7711880997860243,
+    "OW_naive": 0.8379827495928138,
+    "OW_capaware": 0.5630934767210993,
+    "OW_fastroot_naive": 0.7776104346525647,
+    "LQ4_naive": 0.006477728331599764,
+    "LQ4_capaware": -7.771561172376096e-14,
+    "OW_burst_overlay": 0.5630934767210993,
+    "NL_direct_opt": 0.0
+   },
+   "IS_bps_excl_risk": {
+    "TWAP": 33.00354465188083,
+    "AC": 32.999826262098594,
+    "OW_naive": 33.216796903079235,
+    "OW_capaware": 33.08018048953412,
+    "OW_fastroot_naive": 32.971014519872725,
+    "LQ4_naive": 32.91397113028893,
+    "LQ4_capaware": 32.90090920085374,
+    "OW_burst_overlay": 33.08018048953412,
+    "NL_direct_opt": 32.90090914294227
+   },
+   "burst_overlay_p": 1,
+   "n_starts": 31,
+   "multistart_best5": [
+    35.927057582360646,
+    35.92705758236065,
+    35.92705758236065,
+    35.92705758236065,
+    35.92705758236065
+   ],
+   "multistart_frac_within_0.1pct": 1.0,
+   "burstiness_opt": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.15894019284770178
+   },
+   "burstiness_OW": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.24614149203628172
+   }
+  },
+  "d0.75_cap1.5": {
+   "delta": 0.75,
+   "cap": 1.5,
+   "costs_bps": {
+    "TWAP": 36.31374968297133,
+    "AC": 36.07260466549424,
+    "OW_naive": 35.697788597371094,
+    "OW_capaware": 35.70516227498126,
+    "OW_fastroot_naive": 36.10866647331728,
+    "LQ4_naive": 35.59132848646979,
+    "LQ4_capaware": 35.60893356440534,
+    "OW_burst_overlay": 35.70516227498126,
+    "NL_direct_opt": 35.36894506965103
+   },
+   "parts_bps": {
+    "TWAP": {
+     "transient": 24.980416349637995,
+     "temporary": 7.999999999999999,
+     "risk": 3.3333333333333344,
+     "terminal": 0.0
+    },
+    "AC": {
+     "transient": 24.858213722892582,
+     "temporary": 8.01009442966114,
+     "risk": 3.204296512940518,
+     "terminal": 0.0
+    },
+    "OW_naive": {
+     "transient": 24.306787620425162,
+     "temporary": 8.379677752688028,
+     "risk": 3.0113232242578984,
+     "terminal": 0.0
+    },
+    "OW_capaware": {
+     "transient": 24.34373688878113,
+     "temporary": 8.31224537574948,
+     "risk": 3.049180010450659,
+     "terminal": 0.0
+    },
+    "OW_fastroot_naive": {
+     "transient": 24.865673758447052,
+     "temporary": 8.007577103758202,
+     "risk": 3.235415611112023,
+     "terminal": 0.0
+    },
+    "LQ4_naive": {
+     "transient": 24.435992744472397,
+     "temporary": 8.139922032737923,
+     "risk": 3.015413709259469,
+     "terminal": 0.0
+    },
+    "LQ4_capaware": {
+     "transient": 24.45252900690565,
+     "temporary": 8.130256175992782,
+     "risk": 3.0261483815069075,
+     "terminal": 0.0
+    },
+    "OW_burst_overlay": {
+     "transient": 24.34373688878113,
+     "temporary": 8.31224537574948,
+     "risk": 3.049180010450659,
+     "terminal": 0.0
+    },
+    "NL_direct_opt": {
+     "transient": 24.330117125395,
+     "temporary": 8.322527735498316,
+     "risk": 2.7163002087577186,
+     "terminal": 0.0
+    }
+   },
+   "gap_pct_vs_opt": {
+    "TWAP": 2.6712829898084767,
+    "AC": 1.989484262133101,
+    "OW_naive": 0.9297521514211926,
+    "OW_capaware": 0.9506000381637847,
+    "OW_fastroot_naive": 2.091443220060807,
+    "LQ4_naive": 0.6287533212563368,
+    "LQ4_capaware": 0.6785288458044381,
+    "OW_burst_overlay": 0.9506000381637847,
+    "NL_direct_opt": 0.0
+   },
+   "IS_bps_excl_risk": {
+    "TWAP": 32.98041634963799,
+    "AC": 32.86830815255372,
+    "OW_naive": 32.686465373113194,
+    "OW_capaware": 32.65598226453061,
+    "OW_fastroot_naive": 32.87325086220525,
+    "LQ4_naive": 32.57591477721032,
+    "LQ4_capaware": 32.582785182898434,
+    "OW_burst_overlay": 32.65598226453061,
+    "NL_direct_opt": 32.65264486089332
+   },
+   "burst_overlay_p": 1,
+   "n_starts": 31,
+   "multistart_best5": [
+    35.36894506965104,
+    35.36894506965105,
+    35.368945069651055,
+    35.368945069651055,
+    35.36894506965106
+   ],
+   "multistart_frac_within_0.1pct": 0.8387096774193549,
+   "burstiness_opt": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.2501210932424278
+   },
+   "burstiness_OW": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.24614149203628172
+   }
+  },
+  "d0.50_cap1.5": {
+   "delta": 0.5,
+   "cap": 1.5,
+   "costs_bps": {
+    "TWAP": 36.0880926846751,
+    "AC": 35.74621747127904,
+    "OW_naive": 35.13089593518204,
+    "OW_capaware": 35.21280667859351,
+    "OW_fastroot_naive": 35.814217856503255,
+    "LQ4_naive": 35.124722864242884,
+    "LQ4_capaware": 35.156502326120474,
+    "OW_burst_overlay": 33.60083574024107,
+    "NL_direct_opt": 33.465840296528135
+   },
+   "parts_bps": {
+    "TWAP": {
+     "transient": 24.754759351341754,
+     "temporary": 8.000000000000004,
+     "risk": 3.3333333333333344,
+     "terminal": 0.0
+    },
+    "AC": {
+     "transient": 24.53616571230987,
+     "temporary": 8.005755246028652,
+     "risk": 3.204296512940518,
+     "terminal": 0.0
+    },
+    "OW_naive": {
+     "transient": 23.906815535623554,
+     "temporary": 8.212757175300583,
+     "risk": 3.0113232242578984,
+     "terminal": 0.0
+    },
+    "OW_capaware": {
+     "transient": 23.988301779573955,
+     "temporary": 8.1753248885689,
+     "risk": 3.049180010450659,
+     "terminal": 0.0
+    },
+    "OW_fastroot_naive": {
+     "transient": 24.574495704287706,
+     "temporary": 8.004306541103526,
+     "risk": 3.235415611112023,
+     "terminal": 0.0
+    },
+    "LQ4_naive": {
+     "transient": 24.03087676777702,
+     "temporary": 8.078432387206396,
+     "risk": 3.015413709259469,
+     "terminal": 0.0
+    },
+    "LQ4_capaware": {
+     "transient": 24.057204464374685,
+     "temporary": 8.073149480238882,
+     "risk": 3.0261483815069075,
+     "terminal": 0.0
+    },
+    "OW_burst_overlay": {
+     "transient": 21.2750752740279,
+     "temporary": 9.322549685127706,
+     "risk": 3.0032107810854667,
+     "terminal": 0.0
+    },
+    "NL_direct_opt": {
+     "transient": 21.184350471963974,
+     "temporary": 9.323885769079453,
+     "risk": 2.9576040554847087,
+     "terminal": 0.0
+    }
+   },
+   "gap_pct_vs_opt": {
+    "TWAP": 7.835608981911624,
+    "AC": 6.8140442748347185,
+    "OW_naive": 4.975388706515282,
+    "OW_capaware": 5.220147967557853,
+    "OW_fastroot_naive": 7.017237694219047,
+    "LQ4_naive": 4.956942819950183,
+    "LQ4_capaware": 5.051903716183492,
+    "OW_burst_overlay": 0.40338280024283524,
+    "NL_direct_opt": 0.0
+   },
+   "IS_bps_excl_risk": {
+    "TWAP": 32.75475935134176,
+    "AC": 32.54192095833852,
+    "OW_naive": 32.11957271092414,
+    "OW_capaware": 32.163626668142854,
+    "OW_fastroot_naive": 32.57880224539123,
+    "LQ4_naive": 32.109309154983414,
+    "LQ4_capaware": 32.13035394461357,
+    "OW_burst_overlay": 30.597624959155603,
+    "NL_direct_opt": 30.508236241043427
+   },
+   "burst_overlay_p": 3,
+   "n_starts": 31,
+   "multistart_best5": [
+    33.46584029652789,
+    33.66211905952501,
+    33.76535523822778,
+    33.84982771852891,
+    33.948282161943446
+   ],
+   "multistart_frac_within_0.1pct": 0.03225806451612903,
+   "burstiness_opt": {
+    "idle_frac": 0.23076923076923073,
+    "switches": 36,
+    "cv": 0.6079344059579148
+   },
+   "burstiness_OW": {
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.24614149203628172
+   }
+  }
+ },
+ "delta_sweep_det": {
+  "capinf": [
+   {
+    "delta": 1.0,
+    "J_opt": 35.922830871074964,
+    "gap_OW_pct": 0.8298467504513685,
+    "gap_LQ4_pct": 0.0,
+    "gap_TWAP_pct": 1.1526015742612028,
+    "gap_OW_burst_overlay_pct": 0.8298467504513685,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.1670984048841761
+   },
+   {
+    "delta": 0.95,
+    "J_opt": 35.83918093903627,
+    "gap_OW_pct": 0.6823235058339483,
+    "gap_LQ4_pct": 0.03446152211663556,
+    "gap_TWAP_pct": 1.3842659603604979,
+    "gap_OW_burst_overlay_pct": 0.6823235058339483,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.19276598264761158
+   },
+   {
+    "delta": 0.9,
+    "J_opt": 35.72900642615441,
+    "gap_OW_pct": 0.6303261440149033,
+    "gap_LQ4_pct": 0.1491741971988203,
+    "gap_TWAP_pct": 1.6900589206704897,
+    "gap_OW_burst_overlay_pct": 0.6303261440149033,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.22520396326428382
+   },
+   {
+    "delta": 0.85,
+    "J_opt": 35.584655281145615,
+    "gap_OW_pct": 0.6944339646022257,
+    "gap_LQ4_pct": 0.36524899761556373,
+    "gap_TWAP_pct": 2.091895771164176,
+    "gap_OW_burst_overlay_pct": 0.6944339646022257,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.26605341888830925
+   },
+   {
+    "delta": 0.8,
+    "J_opt": 35.396095093247915,
+    "gap_OW_pct": 0.9022180394550272,
+    "gap_LQ4_pct": 0.7108206433719344,
+    "gap_TWAP_pct": 2.6189526922619333,
+    "gap_OW_burst_overlay_pct": 0.9022180394550272,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.3174194972979315
+   },
+   {
+    "delta": 0.75,
+    "J_opt": 35.15019508289118,
+    "gap_OW_pct": 1.2907056617876167,
+    "gap_LQ4_pct": 1.223527504507116,
+    "gap_TWAP_pct": 3.31023653591751,
+    "gap_OW_burst_overlay_pct": 1.2907056617876167,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.382025331024876
+   },
+   {
+    "delta": 0.7,
+    "J_opt": 34.82985257925912,
+    "gap_OW_pct": 1.9097229282595496,
+    "gap_LQ4_pct": 1.9538737057175348,
+    "gap_TWAP_pct": 4.2180703371589745,
+    "gap_OW_burst_overlay_pct": 1.9097229282595496,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.46341633678880195
+   },
+   {
+    "delta": 0.65,
+    "J_opt": 34.41298183822793,
+    "gap_OW_pct": 2.826435823282969,
+    "gap_LQ4_pct": 2.9697942363958285,
+    "gap_TWAP_pct": 5.4128273253218895,
+    "gap_OW_burst_overlay_pct": 2.3760342113910315,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.5662423418998583
+   },
+   {
+    "delta": 0.6,
+    "J_opt": 33.87143513640634,
+    "gap_OW_pct": 4.131536459272223,
+    "gap_LQ4_pct": 4.362869912173362,
+    "gap_TWAP_pct": 6.989376499101474,
+    "gap_OW_burst_overlay_pct": 0.4368489179913615,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.6966571280818102
+   },
+   {
+    "delta": 0.55,
+    "J_opt": 33.1700296079774,
+    "gap_OW_pct": 5.947663335939479,
+    "gap_LQ4_pct": 6.256780714110222,
+    "gap_TWAP_pct": 9.075849118828593,
+    "gap_OW_burst_overlay_pct": -0.9692838383418723,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.8628927172607752
+   },
+   {
+    "delta": 0.5,
+    "J_opt": 31.7889403835527,
+    "gap_OW_pct": 10.068259602149677,
+    "gap_LQ4_pct": 10.451871996174301,
+    "gap_TWAP_pct": 13.524050343454475,
+    "gap_OW_burst_overlay_pct": -0.7694408428322363,
+    "idle_frac": 0.641025641025641,
+    "switches": 50,
+    "cv": 1.403561521002416
+   }
+  ],
+  "cap2.0": [
+   {
+    "delta": 1.0,
+    "J_opt": 35.92283087107497,
+    "gap_OW_pct": 0.8201550259002932,
+    "gap_LQ4_pct": -2.220446049250313e-14,
+    "gap_TWAP_pct": 1.1526015742611806,
+    "gap_OW_burst_overlay_pct": 0.8201550259002932,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.16709840198769552
+   },
+   {
+    "delta": 0.95,
+    "J_opt": 35.83918093903626,
+    "gap_OW_pct": 0.6773242351329145,
+    "gap_LQ4_pct": 0.03446152211665776,
+    "gap_TWAP_pct": 1.38426596036052,
+    "gap_OW_burst_overlay_pct": 0.6773242351329145,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.192765972965944
+   },
+   {
+    "delta": 0.9,
+    "J_opt": 35.72900642615439,
+    "gap_OW_pct": 0.6296626134390859,
+    "gap_LQ4_pct": 0.1491741971988647,
+    "gap_TWAP_pct": 1.6900589206705563,
+    "gap_OW_burst_overlay_pct": 0.6296626134390859,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.2252039691376029
+   },
+   {
+    "delta": 0.85,
+    "J_opt": 35.58773328691755,
+    "gap_OW_pct": 0.6890653465750907,
+    "gap_LQ4_pct": 0.35656834315451746,
+    "gap_TWAP_pct": 2.0830657779213446,
+    "gap_OW_burst_overlay_pct": 0.6890653465750907,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.25731787796047717
+   },
+   {
+    "delta": 0.8,
+    "J_opt": 35.411286127524846,
+    "gap_OW_pct": 0.8659695093239828,
+    "gap_LQ4_pct": 0.6676168601785992,
+    "gap_TWAP_pct": 2.5749303423761694,
+    "gap_OW_burst_overlay_pct": 0.8659695093239828,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.2933106963557295
+   },
+   {
+    "delta": 0.75,
+    "J_opt": 35.195406146074944,
+    "gap_OW_pct": 1.1710410512963731,
+    "gap_LQ4_pct": 1.0934985092826865,
+    "gap_TWAP_pct": 3.177527010925263,
+    "gap_OW_burst_overlay_pct": 1.1710410512963731,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.33180976610906887
+   },
+   {
+    "delta": 0.7,
+    "J_opt": 34.936079755878886,
+    "gap_OW_pct": 1.6134574912992194,
+    "gap_LQ4_pct": 1.6438712032935454,
+    "gap_TWAP_pct": 3.901183283945353,
+    "gap_OW_burst_overlay_pct": 1.6134574912992194,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.37076220674194604
+   },
+   {
+    "delta": 0.65,
+    "J_opt": 34.62903823631926,
+    "gap_OW_pct": 2.201398840410995,
+    "gap_LQ4_pct": 2.3273483589475674,
+    "gap_TWAP_pct": 4.7551389532363375,
+    "gap_OW_burst_overlay_pct": 1.1158276239388254,
+    "idle_frac": 0.0,
+    "switches": 0,
+    "cv": 0.4114415646206226
+   },
+   {
+    "delta": 0.6,
+    "J_opt": 34.17221237147036,
+    "gap_OW_pct": 3.2342494792322762,
+    "gap_LQ4_pct": 3.4442880212994575,
+    "gap_TWAP_pct": 6.04767660285801,
+    "gap_OW_burst_overlay_pct": -0.025073624709293085,
+    "idle_frac": 0.05128205128205132,
+    "switches": 8,
+    "cv": 0.5072312947029031
+   },
+   {
+    "delta": 0.55,
+    "J_opt": 33.604487136240536,
+    "gap_OW_pct": 4.599759757172572,
+    "gap_LQ4_pct": 4.8830338652715355,
+    "gap_TWAP_pct": 7.665655783359915,
+    "gap_OW_burst_overlay_pct": -1.03511812521494,
+    "idle_frac": 0.5,
+    "switches": 77,
+    "cv": 0.9999999999999998
+   },
+   {
+    "delta": 0.5,
+    "J_opt": 32.52595468123353,
+    "gap_OW_pct": 7.598789909318793,
+    "gap_LQ4_pct": 7.94911351715073,
+    "gap_TWAP_pct": 10.951678554409394,
+    "gap_OW_burst_overlay_pct": -0.5104740743061664,
+    "idle_frac": 0.5,
+    "switches": 77,
+    "cv": 0.9999999999999998
+   }
+  ]
+ }
+}
