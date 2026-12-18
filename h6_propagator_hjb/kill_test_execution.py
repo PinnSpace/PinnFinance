@@ -33,7 +33,7 @@ import propagator_models as pm  # noqa: E402
 from propagator_models import (  # noqa: E402
     DT, N_STEPS, Q0, ETA_TEMP_BPS, RISK_BPS, UNCAPPED_VMAX, XI_STOCH, MIN_PER_DAY,
     K2_exp, K2_power, K1_exp, K1_power, G_power, G_exp, kernel_matrix, lq_quadratic, solve_lq_kkt, solve_lq_box,
-    lq_cost, make_market, default_kernel, solve_nl_schedule, random_burst_starts, project_box_sum,
+    lq_cost, make_market, default_kernel, solve_nl_schedule, solve_nl_global, random_burst_starts, project_box_sum,
     ScheduleTracker, simulate, burstiness, schedule_cost_np,
 )
 
@@ -203,15 +203,20 @@ def stage_det():
             plans = dict(base)
             # OW + tuned burst overlay (steelman heuristic: concavity-agnostic plan, bursty execution)
             best_p, best_c = 1, det_cost(mk, plans["OW_capaware"])["cost_mean"]
-            for p in (2, 3, 4):
+            for p in (2, 3, 4, 5, 6):
                 cc = det_cost(mk, burst_overlay(plans["OW_capaware"], p, cap))["cost_mean"]
                 if cc < best_c:
                     best_p, best_c = p, cc
             plans["OW_burst_overlay"] = burst_overlay(plans["OW_capaware"], best_p, cap) if best_p > 1 else plans["OW_capaware"]
             starts = [np.ones(N_STEPS), plans["LQ4_capaware"], plans["OW_capaware"], plans["OW_burst_overlay"]]
             starts += [v for v in prev_opt.values()]
-            starts += random_burst_starts(rng, 24, N_STEPS, cap, h)
-            v_opt, f_opt, vals = solve_nl_schedule(mk, starts)
+            if delta < 0.99:
+                starts += random_burst_starts(rng, 6, N_STEPS, cap, h)
+                v_opt, f_opt, gdiag = solve_nl_global(mk, starts, rng, n_hops=45, periods=(2, 3, 4, 5, 6))
+                vals = gdiag["top5"]
+            else:
+                v_opt, f_opt, vals = solve_nl_schedule(mk, starts[:4])
+                gdiag = {"n_multistart": len(vals), "hops": 0, "hops_accepted": 0, "top5": sorted(vals)[:5]}
             prev_opt[delta] = v_opt
             plans["NL_direct_opt"] = v_opt
             costs, parts, executed = {}, {}, {}
@@ -225,8 +230,9 @@ def stage_det():
                 "delta": delta, "cap": cap, "costs_bps": costs, "parts_bps": parts,
                 "gap_pct_vs_opt": {k: 100 * (v / J - 1) for k, v in costs.items()},
                 "IS_bps_excl_risk": {k: sum(v for kk, v in parts[k].items() if kk != "risk") for k in parts},
-                "burst_overlay_p": best_p, "n_starts": len(vals),
-                "multistart_best5": sorted(vals)[:5], "multistart_frac_within_0.1pct": float(np.mean(np.array(vals) <= f_opt * 1.001)),
+                "burst_overlay_p": best_p, "n_starts": gdiag["n_multistart"],
+                "hops": gdiag["hops"], "hops_accepted": gdiag["hops_accepted"],
+                "multistart_best5": gdiag["top5"],
                 "burstiness_opt": burstiness(v_opt), "burstiness_OW": burstiness(executed["OW_capaware"]),
             }
             for name in POLICY_ORDER:
@@ -245,15 +251,29 @@ def stage_det():
         rows = []
         for delta in np.round(np.arange(1.0, 0.4999, -0.05), 3):
             mk = make_market(delta=float(delta), v_max=cap)
-            starts = [np.ones(N_STEPS), base["OW_capaware"], base["LQ4_capaware"]] + ([prev] if prev is not None else [])
-            starts += random_burst_starts(rng, 12, N_STEPS, cap, h)
-            v_opt, f_opt, _ = solve_nl_schedule(mk, starts)
-            prev = v_opt
             c_ow = det_cost(mk, base["OW_capaware"])["cost_mean"]
             c_lq = det_cost(mk, base["LQ4_capaware"])["cost_mean"]
             c_tw = det_cost(mk, base["TWAP"])["cost_mean"]
-            bo = min(det_cost(mk, burst_overlay(base["OW_capaware"], p, cap))["cost_mean"] for p in (2, 3, 4))
-            bo = min(bo, c_ow)
+            bo_best_v, bo = base["OW_capaware"], c_ow
+            for p in (2, 3, 4, 5, 6):
+                vp = burst_overlay(base["OW_capaware"], p, cap)
+                cp = det_cost(mk, vp)["cost_mean"]
+                if cp < bo:
+                    bo, bo_best_v = cp, vp
+            starts = [np.ones(N_STEPS), base["OW_capaware"], base["LQ4_capaware"], bo_best_v]
+            if prev is not None:
+                starts.append(prev)
+            dk = cfg_key(float(delta), cap)
+            if f"det__{dk}__NL_direct_opt" in sched:
+                starts.append(sched[f"det__{dk}__NL_direct_opt"])
+            if float(delta) <= 0.65:
+                starts += random_burst_starts(rng, 4, N_STEPS, cap, h)
+                v_opt, f_opt, _ = solve_nl_global(mk, starts, rng, n_hops=25, periods=(2, 3, 4, 5, 6))
+            elif float(delta) < 0.99:
+                v_opt, f_opt, _ = solve_nl_global(mk, starts, rng, n_hops=6, periods=(2, 3))
+            else:
+                v_opt, f_opt, _ = solve_nl_schedule(mk, starts[:3])
+            prev = v_opt
             rows.append({"delta": float(delta), "J_opt": f_opt, "gap_OW_pct": 100 * (c_ow / f_opt - 1),
                          "gap_LQ4_pct": 100 * (c_lq / f_opt - 1), "gap_TWAP_pct": 100 * (c_tw / f_opt - 1),
                          "gap_OW_burst_overlay_pct": 100 * (bo / f_opt - 1), **burstiness(v_opt)})
@@ -285,9 +305,12 @@ def stage_mc(n_paths=20000, seed=2024):
             plans = {k: v for k, v in base.items()}
             plans["OW_burst_overlay"] = sched[f"det__{key}__OW_burst_overlay"]
             # open-loop optimum of the stochastic market (exact: expected cost linear in E[m_k], E[e^{2y_k}])
-            starts = [sched[f"det__{key}__NL_direct_opt"], np.ones(N_STEPS), base["OW_capaware"]]
-            starts += random_burst_starts(rng, 10, N_STEPS, cap, h)
-            v_ol, f_ol, _ = solve_nl_schedule(mk, starts, em, es2)
+            starts = [sched[f"det__{key}__NL_direct_opt"], np.ones(N_STEPS), base["OW_capaware"], plans["OW_burst_overlay"]]
+            if delta < 0.99:
+                starts += random_burst_starts(rng, 4, N_STEPS, cap, h)
+                v_ol, f_ol, _ = solve_nl_global(mk, starts, rng, em, es2, n_hops=25, periods=(2, 3, 4, 5, 6))
+            else:
+                v_ol, f_ol, _ = solve_nl_schedule(mk, starts[:3], em, es2)
             plans["NL_direct_opt"] = v_ol
             pols = {name: ScheduleTracker(plans[name]) for name in POLICY_ORDER}
             # reference for paired differences = NL_direct_opt (first in dict)

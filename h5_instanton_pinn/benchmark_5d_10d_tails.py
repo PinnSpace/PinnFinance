@@ -126,6 +126,35 @@ def make_sim(model, payoff, kind, S=None, logpi=None, drift=None, record=False):
     'pinn' (state-feedback noise shift drift(k,y,x)->(n,d+1))."""
     d = model.d
 
+    if kind == "shift":
+        def chunk(key, n, Sj, infl=1.0):
+            def body(carry, k):
+                y, x, lw, key = carry
+                key, sk = jax.random.split(key)
+                Z = jax.random.normal(sk, (n, d + 1)) * infl
+                a = jnp.broadcast_to(Sj[k], (n, d + 1))
+                xi = Z + a
+                lw = lw - jnp.sum(a * Z, axis=-1) - 0.5 * jnp.sum(a * a, axis=-1)
+                y2, x2 = model.step(k, y, x, xi)
+                out = (y, payoff.stat(x)) if record else None
+                return (y2, x2, lw, key), out
+            (yT, xT, lw, _), rec = jax.lax.scan(body, (jnp.zeros(n), jnp.zeros((n, d)), jnp.zeros(n), key),
+                                                jnp.arange(NSTEP))
+            w = jnp.exp(lw)
+            y_out = DISC * payoff.f(xT) * w
+            e_out = payoff.event(xT) * w
+            if record:
+                ys, ss = rec
+                ys = jnp.concatenate([ys, yT[None]], 0)
+                ss = jnp.concatenate([ss, payoff.stat(xT)[None]], 0)
+                return y_out, e_out, (ys, ss, xT)
+            return y_out, e_out
+        jf = jax.jit(chunk, static_argnums=(1,))
+        if S is None:
+            return jf
+        Sj = jnp.asarray(S)
+        return lambda key, n, infl=1.0: jf(key, n, Sj, infl)
+
     def chunk(key, n, infl=1.0):
         key, kc = jax.random.split(key)
         if kind == "mix":
@@ -140,9 +169,7 @@ def make_sim(model, payoff, kind, S=None, logpi=None, drift=None, record=False):
             y, x, lw, acc, key = carry
             key, sk = jax.random.split(key)
             Z = jax.random.normal(sk, (n, d + 1)) * infl
-            if kind == "shift":
-                a = jnp.broadcast_to(jnp.asarray(S)[k], (n, d + 1))
-            elif kind == "mix":
+            if kind == "mix":
                 a = Sj[comp, k]
             else:
                 a = drift(k, y, x)
@@ -176,7 +203,7 @@ def make_sim(model, payoff, kind, S=None, logpi=None, drift=None, record=False):
 
 def run_estimator(sim, n_paths, seed, chunk=CHUNK):
     key = jax.random.PRNGKey(seed)
-    out = sim(jax.random.PRNGKey(seed + 999_999), min(chunk, 2000))
+    out = sim(jax.random.PRNGKey(seed + 999_999), chunk)
     jax.block_until_ready(out)
     acc, acc_e = WelfordAccumulator(), WelfordAccumulator()
     s1 = s2 = s2mc = 0.0
@@ -201,21 +228,39 @@ def run_estimator(sim, n_paths, seed, chunk=CHUNK):
                 cpu_s=cpu, cpu_per_path_us=1e6 * cpu / acc.count)
 
 
-def mc_second_moment(model, payoff, S, seed, n=50_000):
-    """E_P[(disc f)^2] estimated by IS with shift S (needed for vanilla-MC variance of the put)."""
+def mc_second_moment(model, payoff, S, seed, n=50_000, logpi=None):
+    """E_P[(disc f)^2] estimated by IS with shift S or mixture (S, logpi) (needed for vanilla-MC variance of the put)."""
     d = model.d
+    is_mix = logpi is not None
 
     def chunk(key, n):
+        key, kc = jax.random.split(key)
+        if is_mix:
+            Sj = jnp.asarray(S)
+            comp = jax.random.categorical(kc, jnp.asarray(logpi), shape=(n,))
+            acc0 = jnp.zeros((n, Sj.shape[0]))
+        else:
+            acc0 = jnp.zeros((n, 1))
+
         def body(carry, k):
-            y, x, lw, key = carry
+            y, x, lw, acc, key = carry
             key, sk = jax.random.split(key)
             Z = jax.random.normal(sk, (n, d + 1))
-            a = jnp.asarray(S)[k]
-            lw = lw - Z @ a - 0.5 * jnp.sum(a * a)
-            y2, x2 = model.step(k, y, x, Z + a)
-            return (y2, x2, lw, key), None
-        (yT, xT, lw, _), _ = jax.lax.scan(body, (jnp.zeros(n), jnp.zeros((n, d)), jnp.zeros(n), key),
-                                          jnp.arange(NSTEP))
+            if is_mix:
+                a = Sj[comp, k]
+                xi = Z + a
+                acc = acc + xi @ Sj[:, k].T
+            else:
+                a = jnp.asarray(S)[k]
+                xi = Z + a
+                lw = lw - Z @ a - 0.5 * jnp.sum(a * a)
+            y2, x2 = model.step(k, y, x, xi)
+            return (y2, x2, lw, acc, key), None
+        (yT, xT, lw, acc, _), _ = jax.lax.scan(body, (jnp.zeros(n), jnp.zeros((n, d)), jnp.zeros(n), acc0, key),
+                                               jnp.arange(NSTEP))
+        if is_mix:
+            half = 0.5 * jnp.sum(Sj ** 2, axis=(1, 2))
+            lw = -jax.scipy.special.logsumexp(jnp.asarray(logpi) + acc - half, axis=-1)
         return (DISC * payoff.f(xT)) ** 2 * jnp.exp(lw)
     f = jax.jit(chunk, static_argnums=(1,))
     acc = WelfordAccumulator()
@@ -224,6 +269,22 @@ def mc_second_moment(model, payoff, S, seed, n=50_000):
         key, sk = jax.random.split(key)
         acc.update(np.asarray(f(sk, CHUNK)))
     return float(acc.mean), float(acc.se)
+
+
+def log_softplus_safe(u):
+    safe_u = jnp.maximum(u, -30.0)
+    return jnp.where(u < -30.0, u, jnp.log(jax.nn.softplus(safe_u)))
+
+
+def log_put_smooth(K, k, ell, eps_p=0.03):
+    """Overflow/underflow-safe smooth log(K - exp(ell))^+ matching exact put ITM and linear OTM."""
+    u = (k - ell) / eps_p
+    z = eps_p * jax.nn.softplus(u)
+    log_z = jnp.log(eps_p) + log_softplus_safe(u)
+    z_safe = jnp.maximum(z, 1e-4)
+    corr = jnp.where(z < 1e-4, -0.5 * z + (z * z) / 24.0,
+                     jnp.log(-jnp.expm1(-z_safe)) - jnp.log(z_safe))
+    return jnp.log(K) + log_z + corr
 
 
 # ----------------------------------------------------------------------------- saddlepoint / FW instanton
@@ -235,8 +296,7 @@ def terminal_logpayoff_smooth(payoff, x, asset=None):
         st = payoff.stat(x)
     if payoff.kind == "basket":
         return jax.nn.log_sigmoid((payoff.k - st) / 0.003)
-    eq = 0.002
-    return jnp.log(eq * jax.nn.softplus((payoff.K - jnp.exp(st)) / eq))
+    return log_put_smooth(payoff.K, payoff.k, st, eps_p=0.008)
 
 
 def path_from_noise(model, Xi):
@@ -249,15 +309,19 @@ def path_from_noise(model, Xi):
     return (jnp.concatenate([jnp.zeros(1), ys]), jnp.concatenate([jnp.zeros((1, model.d)), xs], 0))
 
 
-def solve_instanton(model, payoff, asset=None, const=False, x0=None):
+def solve_instanton(model, payoff, asset=None, const=False, x0=None, vg_asset=None):
     """maximise log f_smooth(X_T(Xi)) - 0.5|Xi|^2 over the full noise path (FW / GHS saddlepoint)."""
     d = model.d
 
-    def obj(p):
-        Xi = jnp.broadcast_to(p.reshape(1, d + 1), (NSTEP, d + 1)) if const else p.reshape(NSTEP, d + 1)
-        _, xs = path_from_noise(model, Xi)
-        return -(terminal_logpayoff_smooth(payoff, xs[-1], asset) - 0.5 * jnp.sum(Xi ** 2))
-    vg = jax.jit(jax.value_and_grad(obj))
+    if asset is not None and vg_asset is not None:
+        a_idx = jnp.asarray(asset, dtype=jnp.int32)
+        vg = lambda p: vg_asset(p, a_idx)
+    else:
+        def obj(p):
+            Xi = jnp.broadcast_to(p.reshape(1, d + 1), (NSTEP, d + 1)) if const else p.reshape(NSTEP, d + 1)
+            _, xs = path_from_noise(model, Xi)
+            return -(terminal_logpayoff_smooth(payoff, xs[-1], asset) - 0.5 * jnp.sum(Xi ** 2))
+        vg = jax.jit(jax.value_and_grad(obj))
     # initial guess: spots down, vol up (in correlated space), mapped back through L^-1
     u = np.full(d + 1, -0.35)
     u[0] = 0.35
@@ -290,17 +354,18 @@ def ce_refine(model, payoff, S, n=20_000, iters=2, seed=0, const=False):
         (yT, xT, lw, _), xis = jax.lax.scan(body, (jnp.zeros(n), jnp.zeros((n, d)), jnp.zeros(n), key),
                                             jnp.arange(NSTEP))
         wf = payoff.f(xT) * jnp.exp(lw)
-        return jnp.einsum("n,knj->kj", wf, xis), jnp.sum(wf)
+        return jnp.einsum("n,knj->kj", wf, xis), jnp.sum(wf), jnp.sum(wf * wf)
     f = jax.jit(chunk, static_argnums=(1,))
     S = jnp.asarray(S)
     for it in range(iters):
-        num, den = jnp.zeros((NSTEP, d + 1)), 0.0
+        num, den, den2 = jnp.zeros((NSTEP, d + 1)), 0.0, 0.0
         key = jax.random.PRNGKey(seed + it)
         for c in range(n // 5000):
             key, sk = jax.random.split(key)
-            a, b = f(sk, 5000, S)
-            num, den = num + a, den + b
-        if float(den) <= 0:
+            a, b, b2 = f(sk, 5000, S)
+            num, den, den2 = num + a, den + b, den2 + b2
+        ess = float(den * den / den2) if float(den2) > 0 else 0.0
+        if float(den) <= 0 or ess < 25.0:
             break
         S_new = num / den
         if const:
@@ -336,7 +401,7 @@ def make_v(model, payoff):
         ell = payoff.stat(x)
         sp = eps * jax.nn.softplus((ell - payoff.k + shift) / eps)
         gs = -0.5 * (sp / delta) ** 2
-        gr = 0.0 if payoff.kind == "basket" else jnp.log(eq * jax.nn.softplus((payoff.K - jnp.exp(ell)) / eq))
+        gr = 0.0 if payoff.kind == "basket" else log_put_smooth(payoff.K, payoff.k, ell, eps_p=0.03)
         lt = jnp.log1p(tau / tau0)
         feats = jnp.concatenate([jnp.stack([2 * tau / T - 1, 2 * lt / Ltot - 1, y, (ell - payoff.k) / 0.3]),
                                  x / 0.3]).astype(F32)
@@ -358,11 +423,12 @@ def make_u_vanilla(model, payoff):
         ell = payoff.stat(x)
         sp = eps * jax.nn.softplus((ell - payoff.k + shift) / eps)
         g = -0.5 * (sp / delta) ** 2
+        gr = 0.0 if payoff.kind == "basket" else log_put_smooth(payoff.K, payoff.k, ell, eps_p=0.03)
         lt = jnp.log1p(tau / tau0)
         feats = jnp.concatenate([jnp.stack([2 * tau / T - 1, 2 * lt / Ltot - 1, y, (ell - payoff.k) / 0.3]),
                                  x / 0.3]).astype(F32)
         o = net(feats).astype(z.dtype)
-        return jnp.exp(g) + tau * o[0]
+        return jnp.exp(g + gr) + tau * o[0]
     return u
 
 
@@ -464,7 +530,8 @@ def train_pinn(model, payoff, resid, net, base_sampler, onpol_sampler_factory, b
                refresh=(0.5, 0.75)):
     rng = np.random.default_rng(seed)
     pool_P = base_sampler["P"](seed + 1, 300, 1.0, rng)
-    pool_T = base_sampler["tube"](seed + 2, 600, 1.5, rng)
+    pool_T0 = base_sampler["tube"](seed + 2, 600, 1.5, rng)
+    pool_T = pool_T0
     opt = optax.inject_hyperparams(
         lambda learning_rate: optax.chain(optax.clip_by_global_norm(1.0), optax.adam(learning_rate)))(
         learning_rate=3e-3)
@@ -481,6 +548,8 @@ def train_pinn(model, payoff, resid, net, base_sampler, onpol_sampler_factory, b
         return eqx.apply_updates(m, upd), st, l
 
     nP = int(0.2 * batch)
+    nT0 = int(0.3 * batch)
+    nT = batch - nP - nT0
     hist = []
     t0 = time.process_time()
     it = 0
@@ -496,9 +565,10 @@ def train_pinn(model, payoff, resid, net, base_sampler, onpol_sampler_factory, b
         lr = 3e-5 + 0.5 * (3e-3 - 3e-5) * (1 + np.cos(np.pi * frac))
         st.hyperparams["learning_rate"] = jnp.asarray(lr)
         iP = rng.integers(0, pool_P[0].size, nP)
-        iT = rng.integers(0, pool_T[0].size, batch - nP)
-        taus = jnp.asarray(np.concatenate([pool_P[0][iP], pool_T[0][iT]]))
-        zs = jnp.asarray(np.concatenate([pool_P[1][iP], pool_T[1][iT]]))
+        iT0 = rng.integers(0, pool_T0[0].size, nT0)
+        iT = rng.integers(0, pool_T[0].size, nT)
+        taus = jnp.asarray(np.concatenate([pool_P[0][iP], pool_T0[0][iT0], pool_T[0][iT]]))
+        zs = jnp.asarray(np.concatenate([pool_P[1][iP], pool_T0[1][iT0], pool_T[1][iT]]))
         net, st, l = step(net, st, taus, zs)
         if it % 50 == 0:
             hist.append((it, time.process_time() - t0, float(l)))
@@ -534,12 +604,18 @@ def stage_classical(d, pk, args):
         mix = None
         if pk == "worst":
             t0 = time.process_time()
+            def obj_asset(p, a_idx):
+                Xi = p.reshape(NSTEP, d + 1)
+                _, xs = path_from_noise(model, Xi)
+                return -(terminal_logpayoff_smooth(payoff, xs[-1], a_idx) - 0.5 * jnp.sum(Xi ** 2))
+            vg_asset = jax.jit(jax.value_and_grad(obj_asset, argnums=0))
             comps, Js = [], []
             for i in range(d):
-                Xi_i, J_i, _ = solve_instanton(model, payoff, asset=i)
+                Xi_i, J_i, _ = solve_instanton(model, payoff, asset=i, vg_asset=vg_asset)
                 comps.append(Xi_i); Js.append(J_i)
             Js = np.array(Js)
             pi = 0.7 * np.exp(Js - Js.max()) / np.exp(Js - Js.max()).sum() + 0.3 / d
+            pi = pi / pi.sum()
             mix = (np.stack(comps), np.log(pi))
             r["mixture"] = dict(J_assets=Js.tolist(), weights=pi.tolist(), cpu=time.process_time() - t0)
             # global FW instanton = best per-asset route (soft-min objective may sit between routes)
@@ -554,17 +630,18 @@ def stage_classical(d, pk, args):
         r["instanton"]["cpu_ce"] = t_ce
         print(f"[{mname}] J_fw={J_fw:.3f} J_cd={J_cd:.3f}  |Xi_fw|^2={np.sum(Xi_fw**2):.2f}  "
               f"inst cpu {t_fw:.1f}s ce {t_ce:.1f}s", flush=True)
-        # --- estimators
+        # --- estimators (share ONE compiled shift kernel across all deterministic-shift methods)
+        shift_kernel = make_sim(model, payoff, "shift")
         ests = {}
         if mname == "sv":
-            ests["vanilla_mc"] = make_sim(model, payoff, "shift", S=np.zeros((NSTEP, d + 1)))
-            ests["const_drift_is"] = make_sim(model, payoff, "shift", S=Xi_cdce)
-            ests["fw_instanton_is"] = make_sim(model, payoff, "shift", S=Xi_fw)
-            ests["fw_ce_instanton_is"] = make_sim(model, payoff, "shift", S=Xi_ce)
+            ests["vanilla_mc"] = (lambda S_: lambda key, n, infl=1.0: shift_kernel(key, n, S_, infl))(jnp.zeros((NSTEP, d + 1)))
+            ests["const_drift_is"] = (lambda S_: lambda key, n, infl=1.0: shift_kernel(key, n, S_, infl))(jnp.asarray(Xi_cdce))
+            ests["fw_instanton_is"] = (lambda S_: lambda key, n, infl=1.0: shift_kernel(key, n, S_, infl))(jnp.asarray(Xi_fw))
+            ests["fw_ce_instanton_is"] = (lambda S_: lambda key, n, infl=1.0: shift_kernel(key, n, S_, infl))(jnp.asarray(Xi_ce))
             if mix is not None:
                 ests["mixture_instanton_is"] = make_sim(model, payoff, "mix", S=mix[0], logpi=mix[1])
         else:
-            ests["fw_ce_instanton_is"] = make_sim(model, payoff, "shift", S=Xi_ce)
+            ests["fw_ce_instanton_is"] = (lambda S_: lambda key, n, infl=1.0: shift_kernel(key, n, S_, infl))(jnp.asarray(Xi_ce))
             if mix is not None:
                 ests["mixture_instanton_is"] = make_sim(model, payoff, "mix", S=mix[0], logpi=mix[1])
         r["estimators"] = {}
@@ -580,7 +657,7 @@ def stage_classical(d, pk, args):
         r["setup_cpu"] = dict(const_drift_is=t_cd, fw_instanton_is=t_fw, fw_ce_instanton_is=t_fw + t_ce,
                               mixture_instanton_is=(r.get("mixture", {}).get("cpu", 0.0) + t_fw), vanilla_mc=0.0)
         if mname == "sv" and pk == "worst":
-            m2, m2se = mc_second_moment(model, payoff, Xi_ce, seed=5)
+            m2, m2se = mc_second_moment(model, payoff, mix[0], seed=5, logpi=mix[1])
             r["mc_second_moment"] = dict(mean=m2, se=m2se)
         res[mname] = r
         ys, xs = path_from_noise(model, jnp.asarray(Xi_ce if mname == "sv" else Xi_ce))
@@ -597,6 +674,8 @@ def stage_classical(d, pk, args):
             out_npz[f"{mname}_mix_logpi"] = mix[1]
             mx = [np.asarray(path_from_noise(model, jnp.asarray(mix[0][i]))[1]) for i in range(d)]
             out_npz[f"{mname}_mix_x"] = np.stack(mx)
+        jax.clear_caches()
+        gc.collect()
     res["cpu_total"] = time.process_time() - t_all
     res["rss_mb"] = get_rss_mb()
     json.dump(res, open(part_path(d, pk, "classical"), "w"), indent=1, default=float)
@@ -633,22 +712,25 @@ def stage_pinn(d, pk, args, vanilla=False):
     net = new_net(jax.random.PRNGKey(3), d)
     net, hist, nsteps, t_train = train_pinn(model, payoff, resid, net, dict(P=rec_P, tube=rec_T), onpol_factory,
                                             budget, batch, seed=17 + d)
+    jax.clear_caches()
+    gc.collect()
     z0 = jnp.zeros(d + 1)
     val0 = float(vfun(net, jnp.asarray(T), z0))
     res = dict(dim=d, payoff=pk, K=K, train_cpu_s=t_train, train_steps=nsteps, batch=batch, loss_hist=hist,
                budget_s=budget, pinn_cfg=PINN_CFG)
     tag = "vanilla" if vanilla else "pinn"
+    eval_chunk = 5_000
     if vanilla:
         res["price_u0"] = val0
         print(f"vanilla PINN {d}D {pk}: steps {nsteps}, loss {hist[-1][2]:.3e}, u(0,z0)={val0:.4e}", flush=True)
         # vanilla-PINN-derived Doob drift  a = sqrt(dt) sigma^T grad log max(u, 1e-30)  (exact LR => unbiased)
         def vlog(net_, tau_, z_):
             return jnp.log(jnp.maximum(vfun(net_, tau_, z_), 1e-30))
-        zs_chk = jnp.zeros((64, d + 1)).at[:, 1:].set(jnp.linspace(-0.6, 0.1, 64)[:, None])
+        zs_chk = jnp.zeros((64, d + 1)).at[:, 1:].set(jnp.linspace(payoff.k - 0.1, 0.1, 64)[:, None])
         res["frac_u_nonpositive_on_diag"] = float(jnp.mean(jax.vmap(
             lambda zz: vfun(net, jnp.asarray(T), zz))(zs_chk) <= 0))
         sim = make_sim(model, payoff, "pinn", drift=make_pinn_drift(model, vlog, net))
-        e = run_estimator(sim, args.n_pinn, seed=4343)
+        e = run_estimator(sim, args.n_pinn, seed=4343, chunk=eval_chunk)
         res["estimator"] = e
         print(f"  vanilla_pinn_drift_is mean {e['mean']:.4e} se {e['se']:.2e} ESS {e['ess']:8.1f} hits {e['hits']} "
               f"cpu {e['cpu_s']:.1f}s", flush=True)
@@ -660,7 +742,7 @@ def stage_pinn(d, pk, args, vanilla=False):
               flush=True)
         drift = make_pinn_drift(model, vfun, net)
         sim = make_sim(model, payoff, "pinn", drift=drift)
-        e = run_estimator(sim, args.n_pinn, seed=4242)
+        e = run_estimator(sim, args.n_pinn, seed=4242, chunk=eval_chunk)
         res["estimator"] = e
         print(f"  pinn_doob_is mean {e['mean']:.4e} se {e['se']:.2e} relvar {e['rel_var']:.3e} ESS {e['ess']:8.1f} "
               f"hits {e['hits']} maxshare {e['max_weight_share']:.3f} cpu {e['cpu_s']:.1f}s "

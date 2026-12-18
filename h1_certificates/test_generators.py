@@ -8,13 +8,13 @@ production formulas (forward-Laplacian PINN, polynomial generator matrix, closed
 """
 import os, sys
 os.environ.setdefault("JAX_PLATFORMS", "cpu")
-os.environ.setdefault("OMP_NUM_THREADS", "2")
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
-os.environ.setdefault("MKL_NUM_THREADS", "2")
-os.environ.setdefault("XLA_FLAGS", "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=2")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("XLA_FLAGS", "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1")
 sys.path.insert(0, "/home/stoch/Desktop/PINNS")
 from shared import configure_cpu, get_rss_mb, WelfordAccumulator, setup_style
-configure_cpu(threads=2, enable_x64=True)
+configure_cpu(threads=1, enable_x64=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import json
@@ -126,9 +126,43 @@ def main():
         g_fast = M @ ((coef_t1 - coef_t0) / T) + np.einsum("nk,nk->n", M, cc @ A.T) - mkt.r * np.einsum("nk,nk->n", M, cc)
         res["poly_generator_maxabs"] = float(np.max(np.abs(g_auto - g_fast)))
         res["poly_generator_scale"] = float(np.max(np.abs(g_auto)))
+        # ---------------- 4. LSMCCandidate exact residual vs autodiff (control-variated (T-t) ansatz)
+        q_deg = 4
+        a_lsmc = rng.normal(size=(basis.K, q_deg + 1)) * 0.05
+        b_lsmc = rng.normal(size=(q_deg + 1,)) * 0.02
+        cand_lsmc = ce.LSMCCandidate(mkt, xva, pay, 3, q_deg, a_lsmc, b_lsmc, c, "test-lsmc")
+        u_lf, R_lf = [], []
+        for k in range(n):
+            u_, R_ = cand_lsmc.eval(float(t[k]), S[k:k + 1])
+            u_lf.append(u_[0]); R_lf.append(R_[0])
+        u_lf, R_lf = np.array(u_lf), np.array(R_lf)
+        a_j, b_j = jnp.asarray(a_lsmc), jnp.asarray(b_lsmc)
+
+        def leg_jnp(x_sc):
+            Ps = [jnp.ones_like(x_sc), x_sc]
+            for kk in range(1, q_deg):
+                Ps.append(((2 * kk + 1) * x_sc * Ps[kk] - kk * Ps[kk - 1]) / (kk + 1))
+            return jnp.stack(Ps[:q_deg + 1])
+
+        def lsmc_w_fn(tt, s):
+            y_ = jnp.log(s / S0v) / sT
+            M_ = jnp.prod(y_[None, :] ** exps, axis=1)
+            P_ = leg_jnp(2.0 * tt / T - 1.0)
+            return (T - tt) * jnp.dot(M_, a_j @ P_)
+
+        gen_lw = gen_S(mkt, lsmc_w_fn, t, S)
+        Pt_np, dPt_np = ce.legendre(2.0 * t / T - 1.0, q_deg)
+        bta_np = Pt_np @ b_lsmc
+        dbta_np = (dPt_np @ b_lsmc) * (2.0 / T)
+        gen_lm = (-bta_np + (T - t) * dbta_np) * m0
+        R_lslow = c * Vc + gen_lw + gen_lm + xva.f(S, u_lf)
+        res["lsmc_R_maxabs"] = float(np.max(np.abs(R_lf - R_lslow)))
+        res["lsmc_R_scale"] = float(np.max(np.abs(R_lslow)))
         out[key] = res
         print(key, res, flush=True)
-    ok = all(v["pinn_R_maxabs"] < 1e-8 * max(1, v["pinn_R_scale"]) and v["poly_generator_maxabs"] < 1e-8 * max(1, v["poly_generator_scale"])
+    ok = all(v["pinn_R_maxabs"] < 1e-8 * max(1, v["pinn_R_scale"])
+             and v["poly_generator_maxabs"] < 1e-8 * max(1, v["poly_generator_scale"])
+             and v["lsmc_R_maxabs"] < 1e-8 * max(1, v["lsmc_R_scale"])
              and v["linear_price_pde_maxabs"] < 1e-3 for v in out.values())
     out["ALL_PASS"] = bool(ok)
     print("ALL_PASS", ok)

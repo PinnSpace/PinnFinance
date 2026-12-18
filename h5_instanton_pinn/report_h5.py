@@ -49,8 +49,11 @@ def merge_case(d, pk):
     if vn is not None and "estimator" in vn:
         ests["vanilla_pinn_drift_is"] = vn["estimator"]
         setup["vanilla_pinn_drift_is"] = vn["train_cpu_s"] + setup["fw_ce_instanton_is"]
-    # --- reference = inverse-variance pooled mean of all IS estimators with >=100 hits (all exactly unbiased)
-    good = {k: e for k, e in ests.items() if k != "vanilla_mc" and e["hits"] >= 100 and e["se"] > 0}
+    # --- reference = inverse-variance pooled mean of all well-behaved unbiased IS estimators
+    good = {k: e for k, e in ests.items()
+            if k != "vanilla_mc" and e["hits"] >= 500 and e["se"] > 0 and e["ess"] >= 100 and e["max_weight_share"] < 0.1}
+    if not good:
+        good = {k: e for k, e in ests.items() if k != "vanilla_mc" and e["hits"] >= 100 and e["se"] > 0}
     w = np.array([1 / e["se"] ** 2 for e in good.values()])
     m = np.array([e["mean"] for e in good.values()])
     ref = float(np.sum(w * m) / np.sum(w)); ref_se = float(1 / np.sqrt(np.sum(w)))
@@ -67,8 +70,20 @@ def merge_case(d, pk):
     table = {}
     for k, e in ests.items():
         var = e["var_per_path"]
+        # Leave-one-out independent reference for unbiasedness z-test whenever possible
+        others = {ok: oe for ok, oe in good.items() if ok != k}
+        if e["se"] > 0 and others:
+            wo = np.array([1 / oe["se"] ** 2 for oe in others.values()])
+            mo = np.array([oe["mean"] for oe in others.values()])
+            ref_loo = float(np.sum(wo * mo) / np.sum(wo))
+            ref_loo_se = float(1 / np.sqrt(np.sum(wo)))
+            z_val = float((e["mean"] - ref_loo) / np.sqrt(e["se"] ** 2 + ref_loo_se ** 2))
+        elif e["se"] > 0:
+            z_val = float((e["mean"] - ref) / np.sqrt(e["se"] ** 2 + ref_se ** 2))
+        else:
+            z_val = None
         row = dict(mean=e["mean"], se=e["se"], rel_se=e["se"] / ref, n_paths=e["n_paths"], hits=e["hits"],
-                   z_vs_reference=(e["mean"] - ref) / np.sqrt(e["se"] ** 2 + ref_se ** 2) if e["se"] > 0 else None,
+                   z_vs_reference=z_val,
                    rel_var=var / ref ** 2, ess_kish=e["ess"], ess_fraction=e["ess_fraction"],
                    max_weight_share=e["max_weight_share"], cpu_per_path_us=e["cpu_per_path_us"],
                    setup_cpu_s=setup.get(k, 0.0), event_prob=e["event_prob"], event_prob_se=e["event_prob_se"])
@@ -86,14 +101,16 @@ def merge_case(d, pk):
     best_classical = min((k for k in table if k not in ("vanilla_mc", "wkb_pinn_doob_is", "vanilla_pinn_drift_is")),
                          key=lambda k: table[k]["rel_var"])
     kill = {}
-    if "wkb_pinn_doob_is" in table:
+    if "wkb_pinn_doob_is" in table and table["wkb_pinn_doob_is"]["rel_var"] > 0:
         wk = table["wkb_pinn_doob_is"]
         kill = dict(
             vrf_wkb_over_const_drift=cd["rel_var"] / wk["rel_var"],
-            ess_wkb_over_const_drift=wk["ess_kish"] / cd["ess_kish"] * cd["n_paths"] / wk["n_paths"],
+            ess_wkb_over_const_drift=(wk["ess_fraction"] / cd["ess_fraction"]) if cd["ess_fraction"] > 0 else float("inf"),
             work_vrf_wkb_over_const_drift=(cd["rel_var"] * cd["cpu_per_path_us"]) / (wk["rel_var"] * wk["cpu_per_path_us"]),
             best_classical=best_classical,
             vrf_wkb_over_best_classical=table[best_classical]["rel_var"] / wk["rel_var"],
+            ess_wkb_over_best_classical=(wk["ess_fraction"] / table[best_classical]["ess_fraction"])
+            if table[best_classical]["ess_fraction"] > 0 else float("inf"),
             work_vrf_wkb_over_best_classical=(table[best_classical]["rel_var"] * table[best_classical]["cpu_per_path_us"])
             / (wk["rel_var"] * wk["cpu_per_path_us"]),
             cpu_to_1pct_wkb_incl_training=wk["cpu_s_to_1pct_incl_setup"],
@@ -168,8 +185,9 @@ def fig2(res):
     a.bar(x - 0.18, pev, 0.36, color=C["blue"], label="SV (Bergomi) crash prob. (unbiased IS)")
     a.bar(x + 0.18, pcv, 0.36, color=C["gray"], label="const-vol Gaussian-copula proxy")
     for i, rt in enumerate(ratio):
-        a.text(x[i], pev[i] * 3, f"×{rt:.1e}", ha="center", fontsize=8.5)
+        a.text(x[i], pev[i] * 4.0, f"×{rt:.1e}", ha="center", va="bottom", fontsize=8.5, weight="bold")
     a.set_yscale("log"); a.set_xticks(x); a.set_xticklabels([n.replace("_", "\n") for n in names])
+    a.set_ylim(min(pcv) * 1e-2, max(pev) * 3e2)
     a.set_ylabel("P(crash event)"); a.set_title("(d) structural failure of the constant-vol / Gaussian-copula proxy")
     a.legend(fontsize=8, loc="lower left")
     fig.suptitle("H5 Part 2: 5D/10D Bergomi-SV crash tails (P≈1e-5…1e-7): every IS estimator exactly unbiased; "
@@ -217,16 +235,18 @@ def fig3(res):
         a.plot(tt, np.sqrt(c["sv_fw_V"]), color=C["blue"], lw=2.4, label="SV instanton  √V_t")
         a.plot(tt, np.sqrt(c["cv_fw_V"]) * np.ones_like(tt), color=C["gray"], ls="--", lw=2, label="const-vol (20%)")
         if p is not None:
+            mcfg = res["multi_d"][f"{d}d_{pk}"]["model"]
+            xi0, eta, kap = mcfg["xi0"], mcfg["eta"], mcfg["kappa"]
             a.plot(tt, np.sqrt(p["flow_V"]), color=C["vermillion"], ls="-.", lw=2, label="WKB-PINN Doob flow √V_t")
             wgt = p["cond_w"]
             if wgt.sum() > 0:
                 wn = wgt / wgt.sum()
-                Vc = 0.04 * np.exp(1.8 * p["cond_y"] - 0.5 * 1.8 ** 2 * (1 - np.exp(-4 * tt))[:, None] / 4)
+                Vc = xi0 * np.exp(eta * p["cond_y"] - 0.5 * eta ** 2 * (1 - np.exp(-2 * kap * tt))[:, None] / (2 * kap))
                 mvol = (np.sqrt(Vc) * wn[None]).sum(1)
                 q = []
                 for k_ in range(NSTEP + 1):
                     o = np.argsort(np.sqrt(Vc[k_])); cw = np.cumsum(wn[o])
-                    q.append([np.sqrt(Vc[k_])[o][np.searchsorted(cw, qq)] for qq in (0.1, 0.9)])
+                    q.append([np.sqrt(Vc[k_])[o][min(np.searchsorted(cw, qq), len(o) - 1)] for qq in (0.1, 0.9)])
                 q = np.array(q)
                 a.fill_between(tt, q[:, 0], q[:, 1], color=C["sky_blue"], alpha=0.3,
                                label="P(·|crash) 10-90% band (IS-reweighted)")
@@ -236,8 +256,10 @@ def fig3(res):
         # (c) conditional crash paths in (stat, vol) plane
         a = ax[row, 2]
         if p is not None and p["cond_w"].sum() > 0:
+            mcfg = res["multi_d"][f"{d}d_{pk}"]["model"]
+            xi0, eta, kap = mcfg["xi0"], mcfg["eta"], mcfg["kappa"]
             wgt = p["cond_w"]; wn = wgt / wgt.sum()
-            Vc = 0.04 * np.exp(1.8 * p["cond_y"] - 0.5 * 1.8 ** 2 * (1 - np.exp(-4 * tt))[:, None] / 4)
+            Vc = xi0 * np.exp(eta * p["cond_y"] - 0.5 * eta ** 2 * (1 - np.exp(-2 * kap * tt))[:, None] / (2 * kap))
             idx = np.random.default_rng(0).choice(wn.size, 60, p=wn)
             for j in idx:
                 a.plot(np.exp(p["cond_stat"][:, j]), np.sqrt(Vc[:, j]), color=C["sky_blue"], lw=0.5, alpha=0.5)

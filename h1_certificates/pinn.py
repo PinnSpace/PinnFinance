@@ -23,13 +23,19 @@ import optax
 
 
 def init_params(key, n_in, width, depth):
+    """LeCun-normal init, zero last layer. ``key`` = int seed -> numpy RNG (no eager JAX PRNG compilation,
+    which costs ~7 s single-threaded and would be charged to the PINN budget); a JAX PRNGKey is accepted too."""
     sizes = [n_in] + [width] * depth + [1]
     params = []
+    rng = np.random.default_rng(int(key)) if isinstance(key, (int, np.integer)) else None
     for i in range(len(sizes) - 1):
-        key, k = jax.random.split(key)
-        W = jax.random.normal(k, (sizes[i], sizes[i + 1])) * np.sqrt(1.0 / sizes[i])
+        if rng is not None:
+            W = jnp.asarray(rng.standard_normal((sizes[i], sizes[i + 1])) * np.sqrt(1.0 / sizes[i]))
+        else:
+            key, k = jax.random.split(key)
+            W = jax.random.normal(k, (sizes[i], sizes[i + 1])) * np.sqrt(1.0 / sizes[i])
         if i == len(sizes) - 2:
-            W = W * 0.0
+            W = jnp.zeros_like(W)
         params.append((W, jnp.zeros(sizes[i + 1])))
     return params
 
@@ -59,12 +65,16 @@ def fwdlap(params, x, dirs, n2):
 
 
 class PINN:
-    def __init__(self, mkt, xva, pay, c, width=64, depth=3, seed=0, train_mkt=None):
+    def __init__(self, mkt, xva, pay, c, width=64, depth=3, seed=0, train_mkt=None, anchored=True, w_bc=20.0):
+        """anchored=True : u = V^c + (T - t) S0 N   (closed-form clean price, Delta_T = 0 exactly)
+        anchored=False: u = S0 N                 (no clean-price formula; terminal loss weight w_bc,
+                                                  the certificate handles Delta_T = g - u(T) exactly)"""
+        self.anchored, self.w_bc = bool(anchored), float(w_bc)
         self.mkt, self.xva, self.pay, self.c = mkt, xva, pay, float(c)
         self.train_mkt = mkt if train_mkt is None else train_mkt
         self.d = mkt.d
         self.width, self.depth = width, depth
-        self.params = init_params(jax.random.PRNGKey(seed), self.d + 1, width, depth)
+        self.params = init_params(int(seed), self.d + 1, width, depth)
         self.S0 = mkt.S0_scalar
         self._build()
 
@@ -85,29 +95,45 @@ class PINN:
     def _build(self):
         d, T, S0, r, am, c = self.d, self.mkt.T, self.S0, self.mkt.r, self.xva.am, self.c
 
+        anchored, w_bc = self.anchored, self.w_bc
+
         def residual(params, xin, tt, Vc, ap, dirs):
             N, J, q = fwdlap(params, xin, dirs, d)
             LN = J[:, d] + 0.5 * q
             dtN = J[:, d + 1]
-            w = (T - tt) * S0 * N
-            genw = S0 * (-N + (T - tt) * (dtN + LN - r * N))
-            u = Vc + w
+            if anchored:
+                w = (T - tt) * S0 * N
+                genw = S0 * (-N + (T - tt) * (dtN + LN - r * N))
+                u = Vc + w
+                gen = c * Vc + genw
+            else:
+                u = S0 * N
+                gen = S0 * (dtN + LN - r * N)
             f = -ap * jax.nn.relu(u) + am * jax.nn.relu(-u)
-            return u, c * Vc + genw + f
+            return u, gen + f
 
         self._residual = jax.jit(residual)
 
-        def loss(params, xin, tt, Vc, ap, dirs):
+        def u_only(params, xin):
+            h = xin
+            for (W, b) in params[:-1]:
+                h = jnp.tanh(h @ W + b)
+            return S0 * (h @ params[-1][0] + params[-1][1])[:, 0]
+
+        def loss(params, xin, tt, Vc, ap, dirs, xin_bc, g_bc):
             _, R = residual(params, xin, tt, Vc, ap, dirs)
-            return jnp.mean((R / S0) ** 2)
+            lv = jnp.mean((R / S0) ** 2)
+            if not anchored:
+                lv = lv + w_bc * jnp.mean(((u_only(params, xin_bc) - g_bc) / S0) ** 2)
+            return lv
 
         self._loss = loss
         self.opt = optax.inject_hyperparams(optax.adam)(learning_rate=3e-3)
 
         @jax.jit
-        def step(params, opt_state, xin, tt, Vc, ap, dirs, lr):
+        def step(params, opt_state, xin, tt, Vc, ap, dirs, lr, xin_bc, g_bc):
             opt_state.hyperparams["learning_rate"] = lr
-            lval, grads = jax.value_and_grad(loss)(params, xin, tt, Vc, ap, dirs)
+            lval, grads = jax.value_and_grad(loss)(params, xin, tt, Vc, ap, dirs, xin_bc, g_bc)
             updates, opt_state = self.opt.update(grads, opt_state, params)
             return optax.apply_updates(params, updates), opt_state, lval
 
@@ -131,13 +157,18 @@ class PINN:
         return t, S
 
     def train(self, budget_s, rng, batch=512, lr0=3e-3, lr_min=5e-5, checkpoints=(), x0=None, box=None,
-              log_every=200):
+              log_every=200, dtype=None):
+        """Adam + cosine LR for a wall-clock budget. dtype=jnp.float32 trains in single precision (~2x faster
+        on CPU); parameters are cast back to float64 afterwards, and the certificate always evaluates the
+        EXACT float64 residual of whatever parameters come out, so precision never affects validity."""
         x0 = self.mkt.S0 if x0 is None else x0
         mk = self.train_mkt
         dirs = self._dirs(mk)
         # training-operator pieces may be misspecified (train_mkt): V^c and alpha_+ use nominal formulas
-        opt_state = self.opt.init(self.params)
-        params = self.params
+        cast = (lambda a: jnp.asarray(a, dtype)) if dtype is not None else (lambda a: a)
+        params = jax.tree_util.tree_map(cast, self.params)
+        dirs = cast(dirs)
+        opt_state = self.opt.init(params)
         hist, ckpts = [], {}
         ck = sorted(checkpoints)
         t_start = time.perf_counter()
@@ -150,26 +181,38 @@ class PINN:
             while ck and el >= ck[0]:
                 ckpts[ck.pop(0)] = (jax.tree_util.tree_map(lambda a: a, params), it, el)
             frac = min(el / budget_s, 1.0)
-            lr = lr_min + 0.5 * (lr0 - lr_min) * (1 + np.cos(np.pi * frac))
+            # Python float (weak type, like the optimiser's initial hyper-parameter): a numpy float64 would be a
+            # strongly typed f64 and force a second ~2 s trace of the training step on iteration 2
+            lr = float(lr_min + 0.5 * (lr0 - lr_min) * (1 + np.cos(np.pi * frac)))
             t, S = self.sample(rng, batch, x0, box=box)
             xin, tt = self.inputs(t, S)
-            Vc = np.exp(-self.c * (mk.T - tt)) * self.pay.m(tt, S)   # m() is vectorised in t
             ap = self.xva.alpha_plus(S)
-            params, opt_state, lval = self._step(params, opt_state, xin, tt, Vc, ap, dirs, lr)
+            if self.anchored:
+                Vc = np.exp(-self.c * (mk.T - tt)) * self.pay.m(tt, S)   # m() is vectorised in t
+                xin_bc, g_bc = xin[:1], np.zeros(1)                     # unused (Delta_T = 0 by construction)
+            else:
+                Vc = np.zeros(batch)
+                S_T = self.train_mkt.sample_marginal(x0, np.full(batch, mk.T), rng, 1.15)
+                xin_bc, _ = self.inputs(mk.T, S_T)
+                g_bc = self.pay.g(S_T)
+            params, opt_state, lval = self._step(params, opt_state, cast(xin), cast(tt), cast(Vc), cast(ap), dirs, lr,
+                                                 cast(xin_bc), cast(g_bc))
             if it == 0:
                 lval.block_until_ready()
                 compile_time = time.perf_counter() - t_start
             if it % log_every == 0:
                 hist.append((it, time.perf_counter() - t_start, float(lval)))
             it += 1
-        self.params = params
+        f64 = lambda tree: jax.tree_util.tree_map(lambda a: jnp.asarray(a, jnp.float64), tree)
+        self.params = f64(params)
         for c_ in ck:
             ckpts[c_] = (params, it, time.perf_counter() - t_start)
+        ckpts = {k: (f64(v[0]), v[1], v[2]) for k, v in ckpts.items()}
         return dict(steps=it, train_time_s=time.perf_counter() - t_start, compile_s=compile_time,
                     final_loss=float(hist[-1][2]) if hist else None, history=hist), ckpts
 
     # --------------------------------------------------------------- evaluation
-    def candidate(self, params=None, mkt=None, chunk=8192, name="PINN"):
+    def candidate(self, params=None, mkt=None, chunk=5000, name="PINN"):
         return PINNCandidate(self, self.params if params is None else params, self.mkt if mkt is None else mkt,
                              chunk, name)
 
@@ -177,6 +220,7 @@ class PINN:
 class PINNCandidate:
     def __init__(self, pinn, params, mkt, chunk, name):
         self.p, self.params, self.mkt, self.chunk, self.name = pinn, params, mkt, chunk, name
+        self.batch_quantum = chunk
         self.dirs = pinn._dirs(mkt)        # residual is ALWAYS computed under the true market
         self.n_evals = 0
 
@@ -184,7 +228,7 @@ class PINNCandidate:
         p = self.p
         n = S.shape[0]
         tau = p.mkt.T - t
-        Vc = np.exp(-p.c * tau) * p.pay.m(t, S)
+        Vc = np.exp(-p.c * tau) * p.pay.m(t, S) if p.anchored else np.zeros(n)
         ap = p.xva.alpha_plus(S)
         xin, tt = p.inputs(t, S)
         us, Rs = np.empty(n), np.empty(n)

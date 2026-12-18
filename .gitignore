@@ -9,3 +9,7 @@ __pycache__/
 cache/
 *.pkl
 .DS_Store
+logs/
+_orig_backup/
+run_slot*.sh
+h1_certificates/dev/
