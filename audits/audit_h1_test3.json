@@ -1,0 +1,53 @@
+{
+  "n_picard_files_checked": 112,
+  "stale_picard_files": [],
+  "total_grid_runs": 266,
+  "reference_overlap_count": 239,
+  "reference_overlap_rate": 0.8984962406015038,
+  "total_viol_gb": 0,
+  "cpu_budget_ratios_by_method": {
+    "lsmc2": {
+      "count": 38,
+      "min_cpu_over_budget": 0.821280968,
+      "median_cpu_over_budget": 0.9437709670222223,
+      "max_cpu_over_budget": 1.0263710648
+    },
+    "lsmc3": {
+      "count": 38,
+      "min_cpu_over_budget": 0.8101569234666665,
+      "median_cpu_over_budget": 0.9522652497777782,
+      "max_cpu_over_budget": 1.8782825808000005
+    },
+    "lsq3": {
+      "count": 38,
+      "min_cpu_over_budget": 0.7874915767333335,
+      "median_cpu_over_budget": 0.9321169363,
+      "max_cpu_over_budget": 1.7583706851999992
+    },
+    "picard1": {
+      "count": 38,
+      "min_cpu_over_budget": 0.8139663332888888,
+      "median_cpu_over_budget": 0.9539693186111111,
+      "max_cpu_over_budget": 0.9993275421999998
+    },
+    "picard2": {
+      "count": 38,
+      "min_cpu_over_budget": 0.8196029962888888,
+      "median_cpu_over_budget": 0.973275622011111,
+      "max_cpu_over_budget": 1.0305082588
+    },
+    "pinn": {
+      "count": 38,
+      "min_cpu_over_budget": 0.8354824946666668,
+      "median_cpu_over_budget": 1.2104158610555555,
+      "max_cpu_over_budget": 2.699999835999999
+    },
+    "proxy": {
+      "count": 38,
+      "min_cpu_over_budget": 0.8472972363999999,
+      "median_cpu_over_budget": 0.9425862649000001,
+      "max_cpu_over_budget": 0.99220456
+    }
+  },
+  "verdicts_summary": null
+}

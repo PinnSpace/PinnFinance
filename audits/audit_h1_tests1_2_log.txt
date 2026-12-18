@@ -1,0 +1,68 @@
+
+=== [H1 Audit Test 1] 1D Multi-Seed Containment & Time-Step Refinement ===
+  [1D collar_uni] seed=1001 u*=-0.8874 prim=[-1.0167,-0.8270] w=18.97bp id_z=+0.73 VR=283x viol=0 ok=True
+  [1D collar_uni] seed=1002 u*=-0.8874 prim=[-0.9972,-0.8077] w=18.95bp id_z=-0.22 VR=290x viol=0 ok=True
+  [1D collar_uni] seed=1003 u*=-0.8874 prim=[-0.9849,-0.7961] w=18.87bp id_z=+0.42 VR=287x viol=0 ok=True
+  [1D collar_uni] seed=1004 u*=-0.8874 prim=[-0.9884,-0.7985] w=18.99bp id_z=-1.92 VR=287x viol=0 ok=True
+  [1D collar_uni] seed=1005 u*=-0.8874 prim=[-0.9864,-0.7980] w=18.84bp id_z=+0.77 VR=286x viol=0 ok=True
+  [1D fwd_bilat_concave] seed=1001 u*=-1.4560 prim=[-1.5538,-1.4107] w=14.32bp id_z=+0.97 VR=312x viol=0 ok=True
+  [1D fwd_bilat_concave] seed=1002 u*=-1.4560 prim=[-1.5348,-1.3920] w=14.27bp id_z=-0.36 VR=318x viol=0 ok=True
+  [1D fwd_bilat_concave] seed=1003 u*=-1.4560 prim=[-1.5234,-1.3806] w=14.29bp id_z=+0.15 VR=314x viol=0 ok=True
+  [1D fwd_bilat_concave] seed=1004 u*=-1.4560 prim=[-1.5258,-1.3823] w=14.34bp id_z=-1.87 VR=315x viol=0 ok=True
+  [1D fwd_bilat_concave] seed=1005 u*=-1.4560 prim=[-1.5247,-1.3824] w=14.23bp id_z=+0.86 VR=314x viol=0 ok=True
+  [1D fwd_uni_stress] seed=1001 u*=-12.1043 prim=[-12.3548,-11.9345] w=42.02bp id_z=+0.48 VR=240x viol=0 ok=True
+  [1D fwd_uni_stress] seed=1002 u*=-12.1043 prim=[-12.3348,-11.9185] w=41.63bp id_z=-0.28 VR=243x viol=0 ok=True
+  [1D fwd_uni_stress] seed=1003 u*=-12.1043 prim=[-12.3215,-11.9042] w=41.72bp id_z=+0.09 VR=243x viol=0 ok=True
+  [1D fwd_uni_stress] seed=1004 u*=-12.1043 prim=[-12.3219,-11.9073] w=41.46bp id_z=-1.65 VR=240x viol=0 ok=True
+  [1D fwd_uni_stress] seed=1005 u*=-12.1043 prim=[-12.3184,-11.9057] w=41.26bp id_z=+0.78 VR=241x viol=0 ok=True
+
+=== [H1 Audit Test 2] 5D Multi-Seed, CRN dt-Refinement & Kink at t=T ===
+  [5D C_d5_g1 lsq3] seed=2001 gb=[-10.9993,-10.7393] w=26.00bp VR=1304x viol=0 ref_ok=True
+  [5D C_d5_g1 lsq3] seed=2002 gb=[-11.0123,-10.7539] w=25.84bp VR=1300x viol=0 ref_ok=True
+  [5D C_d5_g1 lsq3] seed=2003 gb=[-10.9765,-10.7162] w=26.03bp VR=1262x viol=0 ref_ok=True
+  [5D C_d5_g1 lsq3] seed=2004 gb=[-11.0017,-10.7419] w=25.98bp VR=1303x viol=0 ref_ok=True
+  [5D C_d5_g1 lsq3] seed=2005 gb=[-10.9747,-10.7137] w=26.10bp VR=1249x viol=0 ref_ok=True
+  [5D C_d5_g1 pinn] seed=2001 gb=[-10.9665,-10.7442] w=22.23bp VR=1681x viol=0 ref_ok=True
+  [5D C_d5_g1 pinn] seed=2002 gb=[-10.9458,-10.7269] w=21.90bp VR=1882x viol=0 ref_ok=True
+  [5D C_d5_g1 pinn] seed=2003 gb=[-10.9599,-10.7394] w=22.05bp VR=1832x viol=0 ref_ok=True
+  [5D C_d5_g1 pinn] seed=2004 gb=[-10.9630,-10.7404] w=22.25bp VR=1803x viol=0 ref_ok=True
+  [5D C_d5_g1 pinn] seed=2005 gb=[-10.9526,-10.7269] w=22.57bp VR=1502x viol=0 ref_ok=True
+  [5D C_d5_g2 lsq3] seed=2001 gb=[-6.4536,-6.2423] w=21.13bp VR=3250x viol=0 ref_ok=True
+  [5D C_d5_g2 lsq3] seed=2002 gb=[-6.4557,-6.2442] w=21.15bp VR=3274x viol=0 ref_ok=True
+  [5D C_d5_g2 lsq3] seed=2003 gb=[-6.4593,-6.2511] w=20.81bp VR=3307x viol=0 ref_ok=True
+  [5D C_d5_g2 lsq3] seed=2004 gb=[-6.4467,-6.2388] w=20.79bp VR=3310x viol=0 ref_ok=True
+  [5D C_d5_g2 lsq3] seed=2005 gb=[-6.4658,-6.2538] w=21.21bp VR=3349x viol=0 ref_ok=True
+  [5D C_d5_g2 pinn] seed=2001 gb=[-6.4991,-6.2460] w=25.31bp VR=1720x viol=0 ref_ok=True
+  [5D C_d5_g2 pinn] seed=2002 gb=[-6.5078,-6.2527] w=25.51bp VR=1680x viol=0 ref_ok=True
+  [5D C_d5_g2 pinn] seed=2003 gb=[-6.4886,-6.2403] w=24.83bp VR=1686x viol=0 ref_ok=True
+  [5D C_d5_g2 pinn] seed=2004 gb=[-6.4820,-6.2320] w=25.00bp VR=1652x viol=0 ref_ok=True
+  [5D C_d5_g2 pinn] seed=2005 gb=[-6.5007,-6.2494] w=25.13bp VR=1713x viol=0 ref_ok=True
+  [5D CRN dt-refinement on C_d5_g2]
+    [lsq3] Nt= 25 dLgb=-0.921+-0.090bp dFgb=-0.385+-0.092bp w=22.30bp
+    [lsq3] Nt= 50 dLgb=-0.317+-0.047bp dFgb=-0.074+-0.048bp w=21.99bp
+    [lsq3] Nt=100 dLgb=-0.103+-0.023bp dFgb=+0.015+-0.024bp w=21.86bp
+    [lsq3] Nt=200 dLgb=-0.040+-0.011bp dFgb=+0.000+-0.011bp w=21.78bp
+    [lsq3] Nt=400 dLgb=+0.000+-0.000bp dFgb=+0.000+-0.000bp w=21.74bp
+    [pinn] Nt= 25 dLgb=-1.007+-0.119bp dFgb=-0.305+-0.118bp w=26.56bp
+    [pinn] Nt= 50 dLgb=-0.412+-0.060bp dFgb=-0.098+-0.060bp w=26.17bp
+    [pinn] Nt=100 dLgb=-0.147+-0.030bp dFgb=-0.011+-0.030bp w=25.98bp
+    [pinn] Nt=200 dLgb=-0.056+-0.014bp dFgb=-0.015+-0.014bp w=25.89bp
+    [pinn] Nt=400 dLgb=+0.000+-0.000bp dFgb=+0.000+-0.000bp w=25.85bp
+  [5D Kink-at-t=T Audit on C_d5_g2: anchored=True vs anchored=False smooth C^{1,2} PINN]
+    [anchored_exact_kink] Nt= 50: E[F-Fdir]=+50.130+-54.503bp (z=+0.92) viol=0+0 w_gb=26.49bp
+    [anchored_exact_kink] Nt=200: E[F-Fdir]=+50.837+-54.495bp (z=+0.93) viol=0+0 w_gb=26.22bp
+    [unanchored_smooth_C12_DeltaT] Nt= 50: E[F-Fdir]=+152.853+-121.271bp (z=+1.26) viol=0+0 w_gb=1472.49bp
+    [unanchored_smooth_C12_DeltaT] Nt=200: E[F-Fdir]=+147.161+-121.072bp (z=+1.22) viol=0+0 w_gb=1461.86bp
+
+=== [H1 Audit Test 3] Cache Integrity & Equal-CPU Baseline Fairness ===
+Traceback (most recent call last):
+  File "/home/stoch/Desktop/PINNS/audits/verify_audit_h1.py", line 427, in <module>
+    main()
+  File "/home/stoch/Desktop/PINNS/audits/verify_audit_h1.py", line 416, in main
+    "test3_fairness_integrity": audit_grid_fairness(),
+                                ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/stoch/Desktop/PINNS/audits/verify_audit_h1.py", line 384, in audit_grid_fairness
+    n_viol += int(r.get("viol_gb", 0))
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+H1 EXIT 1

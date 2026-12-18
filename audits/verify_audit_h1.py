@@ -295,7 +295,7 @@ def audit_5d():
 
     # Part 2c: Kink-at-t=T Ito identity audit on C_d5_g2 (anchored=True vs anchored=False)
     print("  [5D Kink-at-t=T Audit on C_d5_g2: anchored=True vs anchored=False smooth C^{1,2} PINN]", flush=True)
-    c_mid = 0.5 * (xva.ap + xva.am)
+    c_mid = 0.5 * (xva.am + float(xva.alpha_plus(np.asarray(mkt.S0)[None, :])[0]))
     pinn_anch = bm.rebuild_candidate("pinn", "C_d5_g2_B90", mkt, xva, pay)
     cand_anch = pinn_anch.candidate(chunk=1000)
 
@@ -307,8 +307,8 @@ def audit_5d():
     # Check Delta_T amplitude at T on 10_000 terminal paths
     S_T = mkt.sample_marginal(mkt.S0, np.full(10_000, mkt.T), np.random.default_rng(9901))
     g_T = pay.g(S_T)
-    u_anch_T, _ = cand_anch.eval_batch(np.full(10_000, mkt.T), S_T)
-    u_free_T, _ = cand_free.eval_batch(np.full(10_000, mkt.T), S_T)
+    u_anch_T, _ = cand_anch.eval(mkt.T, S_T)
+    u_free_T, _ = cand_free.eval(mkt.T, S_T)
     dt_anch_max = float(np.max(np.abs(g_T - u_anch_T)))
     dt_free_rmse = float(np.sqrt(np.mean((g_T - u_free_T) ** 2)))
     dt_free_max = float(np.max(np.abs(g_T - u_free_T)))
@@ -381,7 +381,7 @@ def audit_grid_fairness():
                 n_runs += 1
                 if r.get("overlaps_reference"):
                     n_overlap += 1
-                n_viol += int(r.get("viol_gb", 0))
+                n_viol += int(r.get("viol_gb") or 0)
                 m = r["method"]
                 by_method.setdefault(m, []).append(r["cpu_s"] / max(r["budget_s"], 1e-9))
         method_ratios = {
